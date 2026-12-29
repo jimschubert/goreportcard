@@ -95,7 +95,7 @@ func Run(dir string, cli bool) (ChecksResult, error) {
 
 	var total, totalWeight float64
 	var issues = make(map[string]bool)
-	for i := 0; i < len(checks); i++ {
+	for range checks {
 		s := <-ch
 		resp.Checks = append(resp.Checks, s)
 		total += s.Percentage * s.Weight

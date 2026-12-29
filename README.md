@@ -1,49 +1,26 @@
-### :sunrise: Sunset Notice: Thank you for an incredible 10+ years
+# Go Report Card (jimschubert's fork)
 
-To the Go community,
+A web application and CLI that generate a report on the quality of a Go project, using checks such as `gofmt`, `go vet`, `gocyclo`, `ineffassign`, `misspell`, and license detection.
 
-After more than a decade of serving the ecosystem, the time has come to sunset **Go Report Card**. Following the loss of our primary infrastructure sponsor, maintaining the web app is no longer sustainable.
+This is a personal fork of [gojp/goreportcard](https://github.com/gojp/goreportcard). The upstream project has been retired and its public site is no longer running. I maintain this fork for my own use cases, and it is not a publicly available service as upstream was.
 
-**What happens next:**
+## Why this fork exists
 
-**The Web App:** The live site will remain active until **July 1st, 2026**, after which the servers will be shut down.
+1. **Self-hosting only.** There is no public instance of the web app. If you want the web UI, run it yourself (see [Self-hosting the web app](#self-hosting-the-web-app)). You will pick up any changes/improvements I have made, so this _might_ be different from what you're accustomed to.
+2. **A GitHub Action is the main entrypoint.** My intention is to use this project as a GitHub Action that grades a repository in CI, writes a summary of the job, and publishes a badge. This is planned and not yet implemented.
+3. **Fix report card generation.** Several checks in upstream produce misleading results. For example, `go vet` always seems to report 100%, missing tools can produce a silent failing grade, and vendored code is graded. I plan to fix these issues in my fork.
 
-**The Code:** The repository will remain on GitHub but will be archived as read-only.
+## Status
 
-Thank you to everyone who submitted a PR, reported a bug, used the tool, or supported us financially over the last decade.
+* This fork is based on the upstream code. Check fixes are in progress.
+* The GitHub Action is not yet built.
 
-With gratitude,
+## Self-hosting the web app
 
-**The Go Report Card Team**
-
-[![Go Report Card](https://goreportcard.com/badge/gojp/goreportcard)](https://goreportcard.com/report/gojp/goreportcard) [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://github.com/gojp/goreportcard/blob/master/LICENSE)
-
-# Go Report Card
-
-A web application that generates a report on the quality of an open source Go project. It uses several measures, including `gofmt`, `go vet`, `go lint` and `gocyclo`. To get a report on your own project, try [goreportcard.com](https://goreportcard.com).
-
-### Sponsors
-
-Support us over on [Patreon](https://www.patreon.com/goreportcard)!
-
-<a href="https://www.dotcom-monitor.com/sponsoring-open-source-projects/"><img src="https://goreportcard.com/assets/dotcom-monitor-logo-brightGB.svg" width="50%" height="50%"></a>
-
-<a href="https://www.bairesdev.com/sponsoring-open-source-projects/"><img src="https://goreportcard.com/assets/bairesdev.png" width="50%" height="50%"></a>
-
-<a href="https://www.digitalocean.com?utm_medium=opensource&utm_source=goreportcard"><img src="https://goreportcard.com/assets/digitalocean.svg" width="50%" height="50%"></a>
-
-- [Cody Wood](https://www.linkedin.com/in/sprkyco/)
-- Pascal Wenger
-- Jonas Kwiedor
-- [PhotoPrism](https://photoprism.app)
-- Kia Farhang
-- [Patrick DeVivo](https://twitter.com/patrickdevivo) ([MergeStat](https://github.com/mergestat/mergestat))
-- [Alexis Geoffrey](https://github.com/alexisgeoffrey)
-
-### Installation
+Requires a Go toolchain matching the version in `go.mod`.
 
 ```
-git clone https://github.com/gojp/goreportcard.git
+git clone https://github.com/jimschubert/goreportcard.git
 cd goreportcard
 make install
 ```
@@ -51,7 +28,13 @@ make install
 Now run:
 
 ```
-GRC_DATABASE_PATH=./db make start
+make start
+```
+
+`make start` stores Badger data in `./db` by default. Set `GRC_DATABASE_PATH` to use another writable directory:
+
+```
+GRC_DATABASE_PATH=$HOME/.local/share/goreportcard make start
 ```
 
 and you should see
@@ -62,13 +45,13 @@ Running on :8000...
 
 Navigate to `localhost:8000` and you should see the Go Report Card front page.
 
-### Command Line Interface
+## Command Line Interface
 
 There is also a CLI available for grading applications on your local machine.
 
 Example usage:
 ```
-git clone https://github.com/gojp/goreportcard.git
+git clone https://github.com/jimschubert/goreportcard.git
 cd goreportcard
 make install
 go install ./cmd/goreportcard-cli
@@ -113,11 +96,13 @@ license ............. 100%
 misspell ............ 100%
 ```
 
-### Contributing
+The sample output above is from upstream and predates the check fixes in this fork. Actual output will differ.
 
-Go Report Card is an open source project run by volunteers, and contributions are welcome! Check out the [Issues](https://github.com/gojp/goreportcard/issues) page to see if your idea has already been mentioned. Feel free to raise an issue or submit a pull request.
+## Contributing
 
-### Academic Citation
+This is a personal fork, so I may not review contributions quickly. Issues and pull requests are welcome, but there is no guarantee of a response. For general Go Report Card issues, the [upstream project](https://github.com/gojp/goreportcard/issues) is still the reference point.
+
+## Academic Citation
 
 If you use Go Report Card for academic purposes, please use the following citation:
 
@@ -131,6 +116,6 @@ If you use Go Report Card for academic purposes, please use the following citati
 }
 ```
 
-### License
+## License
 
 The code is licensed under the permissive Apache v2.0 license. [Read this](https://tldrlegal.com/license/apache-license-2.0-(apache-2.0)) for a summary.

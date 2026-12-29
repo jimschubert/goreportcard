@@ -14,9 +14,9 @@ func Clean(path string) string {
 // convenient pasting from browsers.
 func trimScheme(repo string) string {
 	schemeSep := "://"
-	schemeSepIdx := strings.Index(repo, schemeSep)
-	if schemeSepIdx > -1 {
-		return repo[schemeSepIdx+len(schemeSep):]
+	_, after, ok := strings.Cut(repo, schemeSep)
+	if ok {
+		return after
 	}
 
 	return repo
@@ -25,9 +25,9 @@ func trimScheme(repo string) string {
 // trimUsername removes the username for a URL, if it is present
 func trimUsername(repo string) string {
 	usernameSep := "@"
-	usernameSepIdx := strings.Index(repo, usernameSep)
-	if usernameSepIdx > -1 {
-		return repo[usernameSepIdx+len(usernameSep):]
+	_, after, ok := strings.Cut(repo, usernameSep)
+	if ok {
+		return after
 	}
 
 	return repo

@@ -69,7 +69,7 @@ func (gh *GRCHandler) HomeHandler(w http.ResponseWriter, r *http.Request, db *ba
 			return
 		}
 
-		if err := t.ExecuteTemplate(w, "base", map[string]interface{}{
+		if err := t.ExecuteTemplate(w, "base", map[string]any{
 			"Recent":               recentRepos,
 			"google_analytics_key": googleAnalyticsKey,
 		}); err != nil {

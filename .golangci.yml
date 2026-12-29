@@ -1,0 +1,50 @@
+version: "2"
+severity:
+  default: error
+
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+formatters:
+  enable:
+    - gofmt
+  settings:
+    gofmt:
+      simplify: true
+
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - unused
+    - funcorder
+    - copyloopvar
+    - ineffassign
+    - misspell
+    - revive
+  settings:
+    funcorder:
+      constructor: false
+    staticcheck:
+      checks:
+        - all
+        - -ST1000 # package comment style
+        - -ST1003 # naming conventions
+        - -ST1016 # receiver names
+        - -ST1020 # function comment style
+        - -ST1021 # type comment style
+        - -ST1022 # variable comment style
+    revive:
+      severity: warning
+      rules:
+        - name: line-length-limit
+          severity: error
+          arguments: [180]
+        - name: defer
+          severity: error
+          arguments: [[loop, return, recover]]
+    misspell:
+      locale: US

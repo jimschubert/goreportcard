@@ -14,7 +14,7 @@ func (gh *GRCHandler) SunsetHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if err := t.ExecuteTemplate(w, "base", map[string]interface{}{
+	if err := t.ExecuteTemplate(w, "base", map[string]any{
 		"google_analytics_key": googleAnalyticsKey,
 	}); err != nil {
 		log.Println("ERROR:", err)

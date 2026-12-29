@@ -27,7 +27,7 @@ var licenses = []string{
 	"license",
 	"copying",
 	"copyright",
-	"licence",
+	"licence", //nolint:misspell // matches the British spelling of license filenames; do not "correct" it
 	"unlicense",
 	"copyleft",
 }

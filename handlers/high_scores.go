@@ -68,7 +68,7 @@ func (gh *GRCHandler) HighScoresHandler(w http.ResponseWriter, r *http.Request, 
 		sortedScores[len(sortedScores)-i-1] = heap.Pop(scores).(scoreItem)
 	}
 
-	if err := t.ExecuteTemplate(w, "base", map[string]interface{}{
+	if err := t.ExecuteTemplate(w, "base", map[string]any{
 		"HighScores":           sortedScores,
 		"Count":                humanize.Comma(int64(count)),
 		"google_analytics_key": googleAnalyticsKey,

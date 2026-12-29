@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"log"
+	"os"
 	"strings"
 
 	"github.com/dgraph-io/badger/v2"
@@ -12,12 +13,21 @@ var (
 	deleteRepoName       = flag.String("deleterepo", "", "repo to delete from badger cache")
 	removeDuplicatesFlag = flag.Bool("removeduplicates", false, "remove non-lowercase duplicates from badger cache")
 	dryRun               = flag.Bool("dryrun", false, "dry run mode")
+	databasePath         = flag.String("db", getEnv("GRC_DATABASE_PATH", "./db"), "path to local badger database")
 )
+
+func getEnv(name, def string) string {
+	got := os.Getenv(name)
+	if got == "" {
+		return def
+	}
+	return got
+}
 
 func main() {
 	flag.Parse()
 
-	db, err := badger.Open(badger.DefaultOptions("/usr/local/badger").WithTruncate(true))
+	db, err := badger.Open(badger.DefaultOptions(*databasePath).WithTruncate(true))
 	if err != nil {
 		log.Fatal("ERROR: could not open badger db: ", err)
 	}

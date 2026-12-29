@@ -1,0 +1,91 @@
+# Check the documentation at http://goreleaser.com
+version: 2
+before:
+  hooks:
+    - go mod download
+builds:
+  # CLI: grades a local Go project from the command line.
+  - id: goreportcard-cli
+    binary: goreportcard-cli
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+    goos:
+      - darwin
+      - linux
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    ignore:
+      - goos: windows
+        goarch: arm64
+    main: ./cmd/goreportcard-cli/
+
+  # Web app: serves the report card UI and API. Used for the Docker image.
+  - id: goreportcard
+    binary: goreportcard
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    main: ./cmd/goreportcard/
+
+archives:
+  # Only the CLI is archived. The web app ships as the Docker image only.
+  - ids:
+      - goreportcard-cli
+    name_template: '{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}'
+    formats: [ tar.gz ]
+    format_overrides:
+      - goos: windows
+        formats: [ zip ]
+    files:
+      - LICENSE
+      - README.md
+sboms:
+  - id: archive
+    artifacts: archive
+checksum:
+  name_template: 'checksums.txt'
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+changelog:
+  sort: desc
+  filters:
+    exclude:
+      - '^doc[s]?:'
+      - '^\[doc[s]?\]'
+      - '^[wW][iI][pP]:'
+      - '^[tT][eE][sS][tT]:'
+
+docker_digest:
+  name_template: "digests.txt"
+dockers_v2:
+  - ids:
+      - goreportcard
+    images:
+      - "jimschubert/goreportcard"
+    tags:
+      - "latest"
+      - "{{ .Tag }}"
+      - "v{{ .Major }}"
+    dockerfile: release.Dockerfile
+    extra_files:
+      - go.mod
+      - go.sum
+    labels:
+      "org.opencontainers.image.created": "{{ .Date }}"
+      "org.opencontainers.image.name": "{{ .ProjectName }}"
+      "org.opencontainers.image.revision": "{{ .FullCommit }}"
+      "org.opencontainers.image.version": "{{ .Version }}"
+      "org.opencontainers.image.source": "https://github.com/jimschubert/goreportcard"
+      "org.opencontainers.image.licenses": "Apache-2.0"
+    build_args:
+      APP_NAME: "{{ .ProjectName }}"

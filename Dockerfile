@@ -1,15 +1,12 @@
-FROM golang:1.16.3-alpine
+FROM golang:1.27-alpine
 
-RUN apk add --update --no-cache git make \
-    && go get golang.org/x/tools/go/vcs
-
-RUN apk add build-base
+RUN apk add --update --no-cache git make build-base
 
 COPY . $GOPATH/src/github.com/gojp/goreportcard
 
 WORKDIR $GOPATH/src/github.com/gojp/goreportcard
 
-RUN ./scripts/make-install.sh
+RUN make install
 
 EXPOSE 8000
 
