@@ -21,7 +21,7 @@ import (
 var (
 	addr = flag.String("http", ":8000", "HTTP listen address")
 
-	databasePath = flag.String("db", getEnv("GRC_DATABASE_PATH", "/usr/local/badger"), "path to local badger database")
+	databasePath = flag.String("db", getEnv("GRC_DATABASE_PATH", "./db"), "path to local badger database")
 
 	//go:embed assets/*
 	embedFS embed.FS
@@ -121,7 +121,7 @@ func main() {
 
 	db, err := badger.Open(badger.DefaultOptions(*databasePath).WithTruncate(true))
 	if err != nil {
-		log.Fatal("ERROR: could not open badger db: ", err)
+		log.Fatalf("ERROR: could not open badger db at %q: %v", *databasePath, err)
 	}
 
 	assetsFS, err := fs.Sub(embedFS, "assets")

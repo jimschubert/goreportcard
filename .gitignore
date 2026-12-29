@@ -25,6 +25,10 @@ _testmain.go
 
 *.swp
 *.DS_Store
-_repos
 
+# local runtime data
+db/
+_repos/
+
+# legacy database path
 goreportcard.db

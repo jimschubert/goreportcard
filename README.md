@@ -28,7 +28,13 @@ make install
 Now run:
 
 ```
-GRC_DATABASE_PATH=./db make start
+make start
+```
+
+`make start` stores Badger data in `./db` by default. Set `GRC_DATABASE_PATH` to use another writable directory:
+
+```
+GRC_DATABASE_PATH=$HOME/.local/share/goreportcard make start
 ```
 
 and you should see
