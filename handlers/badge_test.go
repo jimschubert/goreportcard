@@ -16,8 +16,6 @@ func TestBadgeURL(t *testing.T) {
 		check.GradeE:     "https://img.shields.io/badge/go%20report-E-red.svg?style=for-the-badge",
 		check.GradeF:     "https://img.shields.io/badge/go%20report-F-red.svg?style=for-the-badge",
 	} {
-		grade := grade
-		expectedURL := expectedURL
 		t.Run(string(grade), func(t *testing.T) {
 			t.Parallel()
 			got := badgeURL(grade, "for-the-badge")

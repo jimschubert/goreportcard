@@ -298,7 +298,7 @@ func getFileSummaryMap(out *bufio.Scanner, dir string) (map[string]FileSummary, 
 	fsMap := make(map[string]FileSummary)
 outer:
 	for out.Scan() {
-		filename := strings.Split(out.Text(), ":")[0]
+		filename, _, _ := strings.Cut(out.Text(), ":")
 		if !strings.Contains(filename, dir) {
 			filename = filepath.Join(dir, filename)
 		}

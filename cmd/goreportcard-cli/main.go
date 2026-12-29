@@ -22,12 +22,9 @@ var (
 // length displayed is indicated by fullLen. The left string is specified by
 // lfStr. The right string is formatted. At least two dots are shown, even if
 // this means the total length exceeds fullLen.
-func dotPrintf(fullLen int, lfStr, rtFmtStr string, args ...interface{}) {
+func dotPrintf(fullLen int, lfStr, rtFmtStr string, args ...any) {
 	rtStr := fmt.Sprintf(rtFmtStr, args...)
-	dotLen := fullLen - len(lfStr) - len(rtStr)
-	if dotLen < 2 {
-		dotLen = 2
-	}
+	dotLen := max(fullLen-len(lfStr)-len(rtStr), 2)
 	fmt.Printf("%s %s %s\n", lfStr, strings.Repeat(".", dotLen), rtStr)
 }
 

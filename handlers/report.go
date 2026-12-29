@@ -42,7 +42,7 @@ func (gh *GRCHandler) ReportHandler(w http.ResponseWriter, r *http.Request, db *
 		return
 	}
 
-	if err := t.Execute(w, map[string]interface{}{
+	if err := t.Execute(w, map[string]any{
 		"repo":                 repo,
 		"response":             string(respBytes),
 		"loading":              needToLoad,

@@ -14,14 +14,14 @@ func (h ScoreHeap) Less(i, j int) bool { return h[i].Score < h[j].Score }
 func (h ScoreHeap) Swap(i, j int)      { h[i], h[j] = h[j], h[i] }
 
 // Push onto the heap
-func (h *ScoreHeap) Push(x interface{}) {
+func (h *ScoreHeap) Push(x any) {
 	// Push and Pop use pointer receivers because they modify the slice's length,
 	// not just its contents.
 	*h = append(*h, x.(scoreItem))
 }
 
 // Pop item off of the heap
-func (h *ScoreHeap) Pop() interface{} {
+func (h *ScoreHeap) Pop() any {
 	old := *h
 	n := len(old)
 	x := old[n-1]
