@@ -26,6 +26,10 @@ _testmain.go
 *.swp
 *.DS_Store
 
+# ignore generated changelogs so goreleaser won't consider the repo "dirty"
+.github/CHANGELOG.md
+dist/
+
 # local runtime data
 db/
 _repos/

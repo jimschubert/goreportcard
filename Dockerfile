@@ -6,7 +6,7 @@ COPY . $GOPATH/src/github.com/gojp/goreportcard
 
 WORKDIR $GOPATH/src/github.com/gojp/goreportcard
 
-RUN ./scripts/make-install.sh
+RUN make install
 
 EXPOSE 8000
 

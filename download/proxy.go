@@ -29,18 +29,6 @@ func NewProxyClient(url string) ProxyClient {
 	return ProxyClient{URL: url}
 }
 
-func (c *ProxyClient) latestURL(module string) string {
-	return fmt.Sprintf("%s/%s/@latest", c.URL, module)
-}
-
-func (c *ProxyClient) zipURL(module, version string) string {
-	return fmt.Sprintf("%s/%s/@v/%s.zip", c.URL, module, version)
-}
-
-func (c *ProxyClient) modURL(module, version string) string {
-	return fmt.Sprintf("%s/%s/@v/%s.mod", c.URL, module, version)
-}
-
 // ModuleName gets the name of a module from the proxy
 func (c *ProxyClient) ModuleName(path string) (string, error) {
 	lowerPath := strings.ToLower(path)
@@ -159,4 +147,16 @@ func (c *ProxyClient) ProxyDownload(path string) (string, error) {
 	// }
 
 	return ver, nil
+}
+
+func (c *ProxyClient) latestURL(module string) string {
+	return fmt.Sprintf("%s/%s/@latest", c.URL, module)
+}
+
+func (c *ProxyClient) zipURL(module, version string) string {
+	return fmt.Sprintf("%s/%s/@v/%s.zip", c.URL, module, version)
+}
+
+func (c *ProxyClient) modURL(module, version string) string {
+	return fmt.Sprintf("%s/%s/@v/%s.mod", c.URL, module, version)
 }

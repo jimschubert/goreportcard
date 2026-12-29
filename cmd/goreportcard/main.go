@@ -1,10 +1,8 @@
 package main
 
 import (
-	"embed"
 	"flag"
 	"fmt"
-	"io/fs"
 	"log"
 	"net/http"
 	"os"
@@ -12,6 +10,7 @@ import (
 	"time"
 
 	"github.com/dgraph-io/badger/v2"
+	"github.com/gojp/goreportcard/assets"
 	"github.com/gojp/goreportcard/handlers"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -22,9 +21,6 @@ var (
 	addr = flag.String("http", ":8000", "HTTP listen address")
 
 	databasePath = flag.String("db", getEnv("GRC_DATABASE_PATH", "./db"), "path to local badger database")
-
-	//go:embed assets/*
-	embedFS embed.FS
 )
 
 func makeHandler(db *badger.DB, name string, fn func(http.ResponseWriter, *http.Request, *badger.DB, string)) http.HandlerFunc {
@@ -124,10 +120,7 @@ func main() {
 		log.Fatalf("ERROR: could not open badger db at %q: %v", *databasePath, err)
 	}
 
-	assetsFS, err := fs.Sub(embedFS, "assets")
-	if err != nil {
-		log.Fatal(err)
-	}
+	assetsFS := assets.FS
 
 	gh := handlers.GRCHandler{AssetsFS: http.FS(assetsFS)}
 
