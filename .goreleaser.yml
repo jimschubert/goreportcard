@@ -70,9 +70,7 @@ docker_digest:
 dockers_v2:
   - ids:
       - goreportcard
-    # TODO: add linux/arm64 Docker support once snapshot publishing has QEMU/Buildx setup.
-    platforms:
-      - linux/amd64
+    disable: "{{ .IsSnapshot }}"
     images:
       - "jimschubert/goreportcard"
     tags:
