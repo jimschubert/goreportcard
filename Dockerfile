@@ -2,9 +2,9 @@ FROM golang:1.27-alpine
 
 RUN apk add --update --no-cache git make build-base
 
-COPY . $GOPATH/src/github.com/gojp/goreportcard
+COPY . $GOPATH/src/github.com/jimschubert/goreportcard
 
-WORKDIR $GOPATH/src/github.com/gojp/goreportcard
+WORKDIR $GOPATH/src/github.com/jimschubert/goreportcard
 
 RUN make install
 
