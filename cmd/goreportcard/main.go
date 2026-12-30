@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"github.com/dgraph-io/badger/v2"
-	"github.com/jimschubert/goreportcard/assets"
-	"github.com/jimschubert/goreportcard/handlers"
+	"github.com/jimschubert/goreportcard/internal/assets"
+	"github.com/jimschubert/goreportcard/internal/handlers"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"

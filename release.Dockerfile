@@ -12,7 +12,7 @@ ARG TARGETARCH
 
 ENV CGO_ENABLED=0
 
-# TODO: keep golint/staticcheck if they are ever enabled in check/check.go
+# TODO: keep golint/staticcheck if they are ever enabled in internal/check/check.go
 RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -ldflags="-s -w" -trimpath -o /out/ tool \
     && rm /out/golint /out/staticcheck

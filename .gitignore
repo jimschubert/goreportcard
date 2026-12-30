@@ -31,7 +31,7 @@ _testmain.go
 dist/
 
 # local runtime data
-db/
+/db/
 _repos/
 
 # legacy database path

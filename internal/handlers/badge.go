@@ -6,7 +6,7 @@ import (
 	"net/http"
 
 	"github.com/dgraph-io/badger/v2"
-	"github.com/jimschubert/goreportcard/check"
+	"github.com/jimschubert/goreportcard/internal/check"
 )
 
 // BadgeHandler handles fetching the badge images

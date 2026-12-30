@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	badger "github.com/dgraph-io/badger/v2"
-	humanize "github.com/dustin/go-humanize"
-	"github.com/jimschubert/goreportcard/check"
-	"github.com/jimschubert/goreportcard/download"
+	"github.com/dgraph-io/badger/v2"
+	"github.com/dustin/go-humanize"
+	"github.com/jimschubert/goreportcard/internal/check"
+	"github.com/jimschubert/goreportcard/internal/download"
 )
 
 type notFoundError struct {

@@ -2,10 +2,9 @@ package handlers
 
 import (
 	"encoding/json"
+	"flag"
 	"log"
 	"net/http"
-
-	"flag"
 
 	"github.com/dgraph-io/badger/v2"
 )

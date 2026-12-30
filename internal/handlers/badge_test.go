@@ -3,7 +3,7 @@ package handlers
 import (
 	"testing"
 
-	"github.com/jimschubert/goreportcard/check"
+	"github.com/jimschubert/goreportcard/internal/check"
 )
 
 func TestBadgeURL(t *testing.T) {
