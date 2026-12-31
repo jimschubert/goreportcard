@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"sort"
+	"strings"
 	"testing"
 )
 
@@ -68,6 +70,138 @@ func TestGoFilesSkipDirs(t *testing.T) {
 			if tt.wantFound {
 				want = []string{filepath.FromSlash(tt.file)}
 			}
+			if !reflect.DeepEqual(files, want) {
+				t.Errorf("GoFiles(%q) = %v, want %v", target, files, want)
+			}
+		})
+	}
+}
+
+func TestGoFilesNestedModuleAndIgnore(t *testing.T) {
+	cases := []struct {
+		name      string
+		goMod     string
+		files     []string
+		targetDir string
+		want      []string
+	}{
+		{
+			name: "nested module skipped",
+			goMod: `module example.com/m
+
+go 1.25
+`,
+			files: []string{"a.go", "sub/go.mod", "sub/b.go", "pkg/c.go"},
+			want:  []string{"a.go", "pkg/c.go"},
+		},
+		{
+			name: "nested module selected as root",
+			goMod: `module example.com/m
+
+go 1.25
+`,
+			files:     []string{"sub/go.mod", "sub/b.go"},
+			targetDir: "sub",
+			want:      []string{"sub/b.go"},
+		},
+		{
+			name: "ignore with ./ matches only module root",
+			goMod: `module example.com/m
+
+go 1.25
+
+ignore ./gen
+`,
+			files: []string{"a.go", "gen/x.go", "pkg/gen/y.go"},
+			want:  []string{"a.go", "pkg/gen/y.go"},
+		},
+		{
+			name: "ignore without ./ matches any depth",
+			goMod: `module example.com/m
+
+go 1.25
+
+ignore (
+	gen
+	third/js
+)
+`,
+			files: []string{"a.go", "gen/x.go", "pkg/gen/y.go", "pkg/third/js/z.go", "pkg/third/ok.go"},
+			want:  []string{"a.go", "pkg/third/ok.go"},
+		},
+		{
+			name: "subdirectory root honors parent module ./ ignore",
+			goMod: `module example.com/m
+
+go 1.25
+
+ignore ./pkg/gen
+`,
+			files:     []string{"pkg/a.go", "pkg/gen/x.go", "pkg/sub/gen/y.go"},
+			targetDir: "pkg",
+			want:      []string{"pkg/a.go", "pkg/sub/gen/y.go"},
+		},
+		{
+			name: "subdirectory root honors parent module any-depth ignore",
+			goMod: `module example.com/m
+
+go 1.25
+
+ignore gen
+`,
+			files:     []string{"pkg/a.go", "pkg/gen/x.go", "pkg/sub/gen/y.go"},
+			targetDir: "pkg",
+			want:      []string{"pkg/a.go"},
+		},
+		{
+			name: "ignored dir selected as root",
+			goMod: `module example.com/m
+
+go 1.25
+
+ignore ./gen
+`,
+			files:     []string{"gen/x.go"},
+			targetDir: "gen",
+			want:      []string{"gen/x.go"},
+		},
+	}
+
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			write := func(name, content string) {
+				full := filepath.Join(dir, filepath.FromSlash(name))
+				if err := os.MkdirAll(filepath.Dir(full), 0o700); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(full, []byte(content), 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			write("go.mod", tt.goMod)
+			for _, f := range tt.files {
+				content := "package p\n"
+				if strings.HasSuffix(f, "go.mod") {
+					content = "module example.com/sub\n\ngo 1.25\n"
+				}
+				write(f, content)
+			}
+			t.Chdir(dir)
+
+			target := tt.targetDir
+			if target == "" {
+				target = "."
+			}
+			files, _, err := GoFiles(filepath.FromSlash(target))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var want []string
+			for _, w := range tt.want {
+				want = append(want, filepath.FromSlash(w))
+			}
+			sort.Strings(files)
 			if !reflect.DeepEqual(files, want) {
 				t.Errorf("GoFiles(%q) = %v, want %v", target, files, want)
 			}

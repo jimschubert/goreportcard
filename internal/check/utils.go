@@ -24,19 +24,41 @@ var (
 // in a given directory.
 func GoFiles(dir string) (filenames, skipped []string, err error) {
 	root := filepath.Clean(dir)
+	modRoot, ignores := modIgnores(root)
+	absRoot, _ := filepath.Abs(root)
 	visit := func(fp string, fi os.FileInfo, err error) error {
 		if err != nil {
 			fmt.Println(err) // can't walk here,
 			return nil       // but continue walking elsewhere
 		}
 		if fi.IsDir() {
-			// Go's `./...`, skips dirs starting with "_" or ".".
-			// The root dir is always honored, so those excluded dirs can be graded by passing it as the root directory.
+			if filepath.Clean(fp) == root {
+				return nil
+			}
+
 			name := fi.Name()
-			if filepath.Clean(fp) != root && (slices.Contains(skipDirs, name) ||
-				strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".")) {
+
+			// Go's `./...`, skips dirs starting with "_" or ".", those containing go.mod, or those defined in go.mod ignore directives.
+			// The root is always walked, so those dirs can be graded by passing them as the root directory.
+			// For full details, read `go help packages`.
+			skip := slices.Contains(skipDirs, name) ||
+				strings.HasPrefix(name, "_") ||
+				strings.HasPrefix(name, ".") ||
+				hasGoMod(fp)
+
+			// ignore directives are relative to the enclosing module root, which may be a parent of root
+			if modRoot != "" && len(ignores) > 0 {
+				if relToRoot, err := filepath.Rel(root, fp); err == nil {
+					if rel, err := filepath.Rel(modRoot, filepath.Join(absRoot, relToRoot)); err == nil {
+						skip = skip || isIgnored(filepath.ToSlash(rel), ignores)
+					}
+				}
+			}
+
+			if skip {
 				return filepath.SkipDir
 			}
+
 			return nil // not a file.  ignore.
 		}
 		fiName := fi.Name()
