@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strings"
 	"time"
 
 	"github.com/dgraph-io/badger/v2"
@@ -20,10 +19,6 @@ type notFoundError struct {
 
 func (n notFoundError) Error() string {
 	return fmt.Sprintf("%q not found in cache", n.repo)
-}
-
-func dirName(repo, ver string) string {
-	return fmt.Sprintf("_repos/src/%s@%s", strings.ToLower(repo), ver)
 }
 
 func getFromCache(db *badger.DB, repo string) (checksResp, error) {
@@ -99,17 +94,22 @@ func newChecksResp(db *badger.DB, repo string, forceRefresh bool) (checksResp, e
 		return checksResp{}, fmt.Errorf("could not download repo: %v", err)
 	}
 
-	checkResult, err := check.Run(dirName(repo, ver), false)
+	repoDir, err := download.RepoDir(repo, ver)
 	if err != nil {
 		return checksResp{}, err
 	}
 
 	defer func() {
-		err := os.RemoveAll(dirName(repo, ver))
+		err := os.RemoveAll(repoDir)
 		if err != nil {
 			log.Println("ERROR: could not remove dir:", err)
 		}
 	}()
+
+	checkResult, err := check.Run(repoDir, false)
+	if err != nil {
+		return checksResp{}, err
+	}
 
 	t := time.Now().UTC()
 	resp := checksResp{

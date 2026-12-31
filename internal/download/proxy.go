@@ -2,6 +2,7 @@ package download
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -9,6 +10,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"golang.org/x/mod/module"
 )
 
 const (
@@ -69,6 +72,10 @@ func (c *ProxyClient) ModuleName(path string) (string, error) {
 
 // LatestVersion gets the latest module version from the proxy
 func (c *ProxyClient) LatestVersion(path string) (string, error) {
+	if err := module.CheckPath(path); err != nil {
+		return "", fmt.Errorf("invalid module path %q: %w", path, err)
+	}
+
 	lowerPath := strings.ToLower(path)
 	u := c.latestURL(lowerPath)
 	resp, err := http.Get(u)
@@ -89,11 +96,15 @@ func (c *ProxyClient) LatestVersion(path string) (string, error) {
 		return "", err
 	}
 
+	if err := module.Check(path, mv.Version); err != nil {
+		return "", fmt.Errorf("invalid module version %q for %q: %w", mv.Version, path, err)
+	}
+
 	return mv.Version, nil
 }
 
 // ProxyDownload downloads a package from proxy.golang.org
-func (c *ProxyClient) ProxyDownload(path string) (string, error) {
+func (c *ProxyClient) ProxyDownload(path string) (version string, err error) {
 	lowerPath := strings.ToLower(path)
 
 	ver, err := c.LatestVersion(path)
@@ -111,16 +122,28 @@ func (c *ProxyClient) ProxyDownload(path string) (string, error) {
 		return "", fmt.Errorf("status %d", resp.StatusCode)
 	}
 
-	zipPath := filepath.Join(reposDir, filepath.Base(path)+"@"+ver+".zip")
-	out, err := os.Create(zipPath)
+	if _, err := RepoDir(path, ver); err != nil {
+		return "", err
+	}
+
+	out, err := os.CreateTemp(reposDir, "download-*.zip")
 	if err != nil {
 		return "", err
 	}
 
-	defer out.Close()
+	zipPath := out.Name()
+	defer func() {
+		if cleanupErr := os.Remove(zipPath); cleanupErr != nil && !os.IsNotExist(cleanupErr) {
+			err = errors.Join(err, cleanupErr)
+		}
+	}()
 
 	_, err = io.Copy(out, resp.Body)
 	if err != nil {
+		_ = out.Close()
+		return "", err
+	}
+	if err := out.Close(); err != nil {
 		return "", err
 	}
 
@@ -136,17 +159,38 @@ func (c *ProxyClient) ProxyDownload(path string) (string, error) {
 		return "", err
 	}
 
-	err = os.RemoveAll(zipPath)
-	if err != nil {
-		return "", err
-	}
-
 	// err = os.Rename(filepath.Join(reposDir, lowerPath+"@"+ver), filepath.Join(reposDir, lowerPath))
 	// if err != nil {
 	// 	return "", err
 	// }
 
 	return ver, nil
+}
+
+// RepoDir returns the checked-out module directory beneath reposDir.
+func RepoDir(path, version string) (string, error) {
+	if err := module.Check(path, version); err != nil {
+		return "", fmt.Errorf("invalid module path/version %q@%q: %w", path, version, err)
+	}
+
+	root, err := filepath.Abs(reposDir)
+	if err != nil {
+		return "", err
+	}
+	dir := filepath.Join(reposDir, strings.ToLower(path)+"@"+version)
+	absDir, err := filepath.Abs(dir)
+	if err != nil {
+		return "", err
+	}
+	rel, err := filepath.Rel(root, absDir)
+	if err != nil {
+		return "", err
+	}
+	if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
+		return "", fmt.Errorf("module directory %q is outside %q", absDir, root)
+	}
+
+	return dir, nil
 }
 
 func (c *ProxyClient) latestURL(module string) string {
