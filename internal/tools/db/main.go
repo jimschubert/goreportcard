@@ -2,18 +2,13 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"strings"
 
 	"github.com/dgraph-io/badger/v2"
-)
-
-var (
-	deleteRepoName       = flag.String("deleterepo", "", "repo to delete from badger cache")
-	removeDuplicatesFlag = flag.Bool("removeduplicates", false, "remove non-lowercase duplicates from badger cache")
-	dryRun               = flag.Bool("dryrun", false, "dry run mode")
-	databasePath         = flag.String("db", getEnv("GRC_DATABASE_PATH", "./db"), "path to local badger database")
+	"github.com/jimschubert/goreportcard/internal/version"
 )
 
 func getEnv(name, def string) string {
@@ -25,7 +20,16 @@ func getEnv(name, def string) string {
 }
 
 func main() {
+	deleteRepoName := flag.String("deleterepo", "", "repo to delete from badger cache")
+	removeDuplicatesFlag := flag.Bool("removeduplicates", false, "remove non-lowercase duplicates from badger cache")
+	dryRun := flag.Bool("dryrun", false, "dry run mode")
+	databasePath := flag.String("db", getEnv("GRC_DATABASE_PATH", "./db"), "path to local badger database")
+	showVersion := flag.Bool("version", false, "Print version information")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println(version.String())
+		return
+	}
 
 	db, err := badger.Open(badger.DefaultOptions(*databasePath).WithTruncate(true))
 	if err != nil {

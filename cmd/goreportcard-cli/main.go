@@ -9,13 +9,7 @@ import (
 	"strings"
 
 	"github.com/jimschubert/goreportcard/internal/check"
-)
-
-var (
-	dir     = flag.String("d", ".", "Root directory of your Go application")
-	verbose = flag.Bool("v", false, "Verbose output")
-	th      = flag.Float64("t", 0, "Threshold of failure command")
-	jsn     = flag.Bool("j", false, "JSON output. The binary will always exit with code 0")
+	"github.com/jimschubert/goreportcard/internal/version"
 )
 
 // dotPrintf fills in the blank space between two strings with dots. The total
@@ -29,14 +23,23 @@ func dotPrintf(fullLen int, lfStr, rtFmtStr string, args ...any) {
 }
 
 func main() {
+	dir := flag.String("d", ".", "Root directory of your Go application")
+	verbose := flag.Bool("v", false, "Verbose output")
+	threshold := flag.Float64("t", 0, "Threshold of failure command")
+	jsonOutput := flag.Bool("j", false, "JSON output. The binary will always exit with code 0")
+	showVersion := flag.Bool("version", false, "Print version information")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println(version.String())
+		return
+	}
 
 	result, err := check.Run(*dir, true)
 	if err != nil {
 		log.Fatalf("Fatal error checking %s: %s", *dir, err.Error())
 	}
 
-	if *jsn {
+	if *jsonOutput {
 		marshalledResults, _ := json.Marshal(result)
 		fmt.Println(string(marshalledResults))
 		os.Exit(0)
@@ -58,7 +61,7 @@ func main() {
 		}
 	}
 
-	if result.Average*100 < *th {
+	if result.Average*100 < *threshold {
 		os.Exit(1)
 	}
 }

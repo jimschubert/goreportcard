@@ -2,16 +2,23 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"path/filepath"
 	"time"
+
+	"github.com/jimschubert/goreportcard/internal/version"
 )
 
-var real = flag.Bool("real", false, "run the deletions")
-
 func main() {
+	real := flag.Bool("real", false, "run the deletions")
+	showVersion := flag.Bool("version", false, "Print version information")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println(version.String())
+		return
+	}
 	files, err := os.ReadDir("_repos/src")
 	if err != nil {
 		log.Fatal(err)

@@ -2,15 +2,11 @@ package handlers
 
 import (
 	"encoding/json"
-	"flag"
 	"log"
 	"net/http"
 
 	"github.com/dgraph-io/badger/v2"
 )
-
-var domain = flag.String("domain", "goreportcard.com", "Domain used for your goreportcard installation")
-var googleAnalyticsKey = flag.String("google_analytics_key", "G-TFTF5Y92QD", "Google Analytics Account ID (GA4)")
 
 // ReportHandler handles the report page
 func (gh *GRCHandler) ReportHandler(w http.ResponseWriter, r *http.Request, db *badger.DB, repo string) {
@@ -45,8 +41,8 @@ func (gh *GRCHandler) ReportHandler(w http.ResponseWriter, r *http.Request, db *
 		"repo":                 repo,
 		"response":             string(respBytes),
 		"loading":              needToLoad,
-		"domain":               domain,
-		"google_analytics_key": googleAnalyticsKey,
+		"domain":               gh.Domain,
+		"google_analytics_key": gh.GoogleAnalyticsKey,
 	}); err != nil {
 		log.Println("ERROR:", err)
 	}

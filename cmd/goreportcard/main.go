@@ -12,15 +12,10 @@ import (
 	"github.com/dgraph-io/badger/v2"
 	"github.com/jimschubert/goreportcard/internal/assets"
 	"github.com/jimschubert/goreportcard/internal/handlers"
+	"github.com/jimschubert/goreportcard/internal/version"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promhttp"
-)
-
-var (
-	addr = flag.String("http", ":8000", "HTTP listen address")
-
-	databasePath = flag.String("db", getEnv("GRC_DATABASE_PATH", "./db"), "path to local badger database")
 )
 
 func makeHandler(db *badger.DB, name string, fn func(http.ResponseWriter, *http.Request, *badger.DB, string)) http.HandlerFunc {
@@ -110,7 +105,16 @@ func getEnv(name, def string) string {
 }
 
 func main() {
+	addr := flag.String("http", ":8000", "HTTP listen address")
+	databasePath := flag.String("db", getEnv("GRC_DATABASE_PATH", "./db"), "path to local badger database")
+	domain := flag.String("domain", "goreportcard.com", "Domain used for your goreportcard installation")
+	googleAnalyticsKey := flag.String("google_analytics_key", "G-TFTF5Y92QD", "Google Analytics Account ID (GA4)")
+	showVersion := flag.Bool("version", false, "Print version information")
 	flag.Parse()
+	if *showVersion {
+		fmt.Println(version.String())
+		return
+	}
 	if err := os.MkdirAll("_repos/src/github.com", 0755); err != nil && !os.IsExist(err) {
 		log.Fatal("ERROR: could not create repos dir: ", err)
 	}
@@ -122,7 +126,9 @@ func main() {
 
 	assetsFS := assets.FS
 
-	gh := handlers.GRCHandler{AssetsFS: http.FS(assetsFS)}
+	gh := handlers.GRCHandler{
+		AssetsFS: http.FS(assetsFS), Domain: *domain, GoogleAnalyticsKey: *googleAnalyticsKey,
+	}
 
 	defer db.Close()
 

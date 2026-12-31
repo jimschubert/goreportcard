@@ -71,7 +71,7 @@ func (gh *GRCHandler) HomeHandler(w http.ResponseWriter, r *http.Request, db *ba
 
 		if err := t.ExecuteTemplate(w, "base", map[string]any{
 			"Recent":               recentRepos,
-			"google_analytics_key": googleAnalyticsKey,
+			"google_analytics_key": gh.GoogleAnalyticsKey,
 		}); err != nil {
 			log.Println(err)
 		}

@@ -15,7 +15,7 @@ func (gh *GRCHandler) SupportersHandler(w http.ResponseWriter, r *http.Request) 
 	}
 
 	if err := t.ExecuteTemplate(w, "base", map[string]any{
-		"google_analytics_key": googleAnalyticsKey,
+		"google_analytics_key": gh.GoogleAnalyticsKey,
 	}); err != nil {
 		log.Println("ERROR:", err)
 	}

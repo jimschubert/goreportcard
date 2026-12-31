@@ -11,6 +11,8 @@ builds:
       - CGO_ENABLED=0
     ldflags:
       - -s -w
+      - -X github.com/jimschubert/goreportcard/internal/version.Version={{ .Version }}
+      - -X github.com/jimschubert/goreportcard/internal/version.Commit={{ .ShortCommit }}
     goos:
       - darwin
       - linux
@@ -30,6 +32,8 @@ builds:
       - CGO_ENABLED=0
     ldflags:
       - -s -w
+      - -X github.com/jimschubert/goreportcard/internal/version.Version={{ .Version }}
+      - -X github.com/jimschubert/goreportcard/internal/version.Commit={{ .ShortCommit }}
     goos:
       - linux
     goarch:
