@@ -42,7 +42,7 @@ func (g License) Percentage() (float64, []FileSummary, error) {
 	for _, file := range files {
 		name := strings.ToLower(file.Name())
 
-		if filepath.Ext(name) == "go" {
+		if filepath.Ext(name) == ".go" {
 			continue
 		}
 
@@ -53,7 +53,7 @@ func (g License) Percentage() (float64, []FileSummary, error) {
 		}
 	}
 
-	return 0.0, []FileSummary{{"", "http://choosealicense.com/", []Error{}}}, nil
+	return 0.0, []FileSummary{{"No license file found", "http://choosealicense.com/", []Error{}}}, nil
 }
 
 // Description returns the description of License
