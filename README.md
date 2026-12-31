@@ -45,6 +45,8 @@ Running on :8000...
 
 Navigate to `localhost:8000` and you should see the Go Report Card front page.
 
+Badge sharing links are disabled by default. Use `go run ./cmd/goreportcard -domain example.com` to enable them for an HTTPS installation at `https://example.com`.
+
 ## Command Line Interface
 
 There is also a CLI available for grading applications on your local machine.

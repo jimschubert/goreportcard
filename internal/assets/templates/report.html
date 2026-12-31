@@ -135,14 +135,7 @@
         </p>
       </div>
       <div class="column is-one-quarter badge-col">
-        <img class="badge" tag="{{repo}}" src="/badge/{{repo}}"/>
-        <a class="button is-info is-small tweet-button"
-          href="https://twitter.com/intent/tweet?text={{ repo }} gets {{#if use_an}}an{{else}}a{{/if}} {{ grade_encoded }} on goreportcard.com! #golang">
-            <span class="icon is-small">
-              <i class="fa fa-twitter"></i>
-            </span>
-            <span>Tweet</span>
-        </a>
+        <img class="badge[[if .domain]] is-clickable[[end]]" tag="{{repo}}" src="/badge/{{repo}}"/>
       </div>
   </script>
   <script id="template-check" type="text/x-handlebars-template">
@@ -151,6 +144,7 @@
         <span class="percentage {{color percentage}}">{{percentage}}%</span>
       </a>
   </script>
+  [[if .domain]]
   <script id="template-badgedropdown" type="text/x-handlebars-template">
       <div id="badge_dropdown" class="hidden">
           <div>
@@ -161,6 +155,7 @@
           </div>
       </div>
   </script>
+  [[end]]
   <script id="template-details" type="text/x-handlebars-template">
     <div class="wrapper">
       <a name="{{{name}}}"></a><h1 class="tool-title">{{{name}}}<span class="percentage {{color percentage}}">{{percentage}}%</span></h1>
@@ -290,6 +285,7 @@
           return false;
         });
 
+        [[if .domain]]
         var badgeData = {
             url: "https://[[ .domain ]]/report/" + data.repo,
             image_url: "https://[[ .domain ]]/badge/" + data.repo,
@@ -302,6 +298,7 @@
         $(".badge-col .badge").on("click", function(){
             $(this).closest(".badge-col").find("#badge_dropdown").toggleClass("hidden");
         });
+        [[end]]
     };
 
     function alertMessage(msg){

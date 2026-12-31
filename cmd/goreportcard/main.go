@@ -107,7 +107,7 @@ func getEnv(name, def string) string {
 func main() {
 	addr := flag.String("http", ":8000", "HTTP listen address")
 	databasePath := flag.String("db", getEnv("GRC_DATABASE_PATH", "./db"), "path to local badger database")
-	domain := flag.String("domain", "goreportcard.com", "Domain used for your goreportcard installation")
+	domain := flag.String("domain", "", "Domain used for badge sharing URLs (HTTPS)")
 	googleAnalyticsKey := flag.String("google_analytics_key", "G-TFTF5Y92QD", "Google Analytics Account ID (GA4)")
 	showVersion := flag.Bool("version", false, "Print version information")
 	flag.Parse()

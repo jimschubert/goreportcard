@@ -62,6 +62,8 @@ time {
 }
 .results-text .badge-col .badge {
     margin-top: 10px;
+}
+.results-text .badge-col .badge.is-clickable {
     cursor: pointer;
 }
 .results-text .badge-col .tweet-button {
