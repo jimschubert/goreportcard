@@ -1,8 +1,19 @@
-all: lint build test
+.PHONY: all check fmt fmt-check build install lint test snapshot-cli start
+
+all: check
+
+check: fmt-check lint build test
 
 GRC_DATABASE_PATH ?= ./db
 
 GOLANGCI_LINT_VERSION ?= v2.15.0
+
+fmt:
+	golangci-lint fmt ./...
+
+fmt-check:
+	@diff="$$(golangci-lint fmt --diff ./...)" || exit $$?; \
+	if [ -n "$$diff" ]; then printf '%s\n' "$$diff"; exit 1; fi
 
 build:
 	go build ./...
@@ -18,6 +29,9 @@ lint:
 
 test:
 	 go test -cover ./...
+
+snapshot-cli:
+	goreleaser build --clean --snapshot --id goreportcard-cli --single-target
 
 start:
 	@mkdir -p "$(GRC_DATABASE_PATH)" || { \
