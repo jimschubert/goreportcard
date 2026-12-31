@@ -12,10 +12,8 @@ ARG TARGETARCH
 
 ENV CGO_ENABLED=0
 
-# TODO: keep golint/staticcheck if they are ever enabled in internal/check/check.go
 RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -ldflags="-s -w" -trimpath -o /out/ tool \
-    && rm /out/golint /out/staticcheck
+    go build -ldflags="-s -w" -trimpath -o /out/ tool
 
 # Grading runs the Go toolchain and lint tools, so the image needs both at runtime.
 FROM golang:1.27-alpine
