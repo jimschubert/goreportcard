@@ -7,6 +7,8 @@ builds:
   # CLI: grades a local Go project from the command line.
   - id: goreportcard-cli
     binary: goreportcard-cli
+    flags:
+      - -trimpath
     env:
       - CGO_ENABLED=0
     ldflags:
@@ -28,6 +30,8 @@ builds:
   # Web app: serves the report card UI and API. Used for the Docker image.
   - id: goreportcard
     binary: goreportcard
+    flags:
+      - -trimpath
     env:
       - CGO_ENABLED=0
     ldflags:
