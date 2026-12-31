@@ -39,6 +39,12 @@ func TestGoFilesSkipDirs(t *testing.T) {
 		{name: "nested vendor in dot dir", targetDir: ".", file: "pkg/vendor/nested.go", wantFound: false},
 		{name: "target dir itself under testdata", targetDir: "testdata/sub", file: "testdata/sub/ok.go", wantFound: true},
 		{name: "vendor inside target dir under testdata", targetDir: "testdata/sub", file: "testdata/sub/vendor/dep.go", wantFound: false},
+		{name: "underscore dir in dot dir", targetDir: ".", file: "_scratch/x.go", wantFound: false},
+		{name: "hidden dir in dot dir", targetDir: ".", file: ".hidden/x.go", wantFound: false},
+		{name: "nested hidden dir", targetDir: ".", file: "pkg/.hidden/x.go", wantFound: false},
+		{name: "underscore dir selected as root", targetDir: "_scratch", file: "_scratch/x.go", wantFound: true},
+		{name: "hidden dir selected as root", targetDir: ".hidden", file: ".hidden/x.go", wantFound: true},
+		{name: "hidden dir inside underscore root", targetDir: "_scratch", file: "_scratch/.cache/x.go", wantFound: false},
 	}
 
 	for _, tt := range cases {

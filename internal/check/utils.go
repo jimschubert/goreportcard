@@ -30,7 +30,11 @@ func GoFiles(dir string) (filenames, skipped []string, err error) {
 			return nil       // but continue walking elsewhere
 		}
 		if fi.IsDir() {
-			if filepath.Clean(fp) != root && slices.Contains(skipDirs, fi.Name()) {
+			// Go's `./...`, skips dirs starting with "_" or ".".
+			// The root dir is always honored, so those excluded dirs can be graded by passing it as the root directory.
+			name := fi.Name()
+			if filepath.Clean(fp) != root && (slices.Contains(skipDirs, name) ||
+				strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".")) {
 				return filepath.SkipDir
 			}
 			return nil // not a file.  ignore.
