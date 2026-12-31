@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"os"
 	"time"
 
 	"github.com/dgraph-io/badger/v2"
@@ -100,7 +99,7 @@ func newChecksResp(db *badger.DB, repo string, forceRefresh bool) (checksResp, e
 	}
 
 	defer func() {
-		err := os.RemoveAll(repoDir)
+		err := download.RemoveRepoDir(repoDir)
 		if err != nil {
 			log.Println("ERROR: could not remove dir:", err)
 		}

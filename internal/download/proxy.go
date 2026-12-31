@@ -193,6 +193,28 @@ func RepoDir(path, version string) (string, error) {
 	return dir, nil
 }
 
+// RemoveRepoDir removes a repository directory without following paths outside reposDir.
+func RemoveRepoDir(dir string) error {
+	rel, err := filepath.Rel(reposDir, dir)
+	if err != nil {
+		return err
+	}
+	if !filepath.IsLocal(rel) || rel == "." {
+		return fmt.Errorf("module directory %q is outside %q", dir, reposDir)
+	}
+
+	root, err := os.OpenRoot(reposDir)
+	if os.IsNotExist(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	defer root.Close()
+
+	return root.RemoveAll(rel)
+}
+
 func (c *ProxyClient) latestURL(module string) string {
 	return fmt.Sprintf("%s/%s/@latest", c.URL, module)
 }
