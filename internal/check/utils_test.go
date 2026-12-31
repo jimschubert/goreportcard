@@ -1,6 +1,8 @@
 package check
 
 import (
+	"os"
+	"path/filepath"
 	"reflect"
 	"testing"
 )
@@ -21,46 +23,49 @@ func TestGoFiles(t *testing.T) {
 	}
 }
 
-var goToolTests = []struct {
-	name      string
-	dir       string
-	filenames []string
-	tool      []string
-	percent   float64
-	failed    []FileSummary
-	wantErr   bool
-}{
-	{"go vet", "testdata/testfiles", []string{"testdata/testfiles/a.go", "testdata/testfiles/b.go", "testdata/testfiles/c.go"}, []string{"go", "vet"}, 1, []FileSummary{}, false},
-	{
-		"staticcheck",
-		"testdata/testfiles/",
-		[]string{"testdata/testfiles/a.go", "testdata/testfiles/b.go", "testdata/testfiles/c.go", "testdata/testfiles/d.go"},
-		[]string{"staticcheck", "./..."},
-		0.75,
-		[]FileSummary{
-			{
-				Filename: "testdata/testfiles/d.go", FileURL: "",
-				Errors: []Error{
-					{LineNumber: 8, ErrorString: " func foo is unused (U1000)"},
-					{LineNumber: 10, ErrorString: " should use time.Until instead of t.Sub(time.Now()) (S1024)"}},
-			},
-		},
-		false,
-	},
-}
+func TestGoFilesSkipDirs(t *testing.T) {
+	cases := []struct {
+		name      string
+		targetDir string
+		file      string
+		wantFound bool
+	}{
+		{name: "root file in dot dir", targetDir: ".", file: "main.go", wantFound: true},
+		{name: "subpackage file in dot dir", targetDir: ".", file: "pkg/ok.go", wantFound: true},
+		{name: "top-level vendor in dot dir", targetDir: ".", file: "vendor/dep/dep.go", wantFound: false},
+		{name: "top-level testdata in dot dir", targetDir: ".", file: "testdata/fixture.go", wantFound: false},
+		{name: "top-level third_party in dot dir", targetDir: ".", file: "third_party/ext/ext.go", wantFound: false},
+		{name: "top-level Godeps in dot dir", targetDir: ".", file: "Godeps/_workspace/src/dep.go", wantFound: false},
+		{name: "nested vendor in dot dir", targetDir: ".", file: "pkg/vendor/nested.go", wantFound: false},
+		{name: "target dir itself under testdata", targetDir: "testdata/sub", file: "testdata/sub/ok.go", wantFound: true},
+		{name: "vendor inside target dir under testdata", targetDir: "testdata/sub", file: "testdata/sub/vendor/dep.go", wantFound: false},
+	}
 
-func TestGoTool(t *testing.T) {
-	for _, tt := range goToolTests {
-		f, fs, err := GoTool(tt.dir, tt.filenames, tt.tool)
-		if err != nil && !tt.wantErr {
-			t.Fatal(err)
-		}
-		if f != tt.percent {
-			t.Errorf("[%s] GoTool percent = %f, want %f", tt.name, f, tt.percent)
-		}
-		if !reflect.DeepEqual(fs, tt.failed) {
-			t.Errorf("[%s] GoTool failed = %#v, want %v", tt.name, fs, tt.failed)
-		}
+	for _, tt := range cases {
+		t.Run(tt.name, func(t *testing.T) {
+			dir := t.TempDir()
+			full := filepath.Join(dir, filepath.FromSlash(tt.file))
+			if err := os.MkdirAll(filepath.Dir(full), 0o700); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, []byte("package p\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			t.Chdir(dir)
+
+			target := filepath.FromSlash(tt.targetDir)
+			files, _, err := GoFiles(target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var want []string
+			if tt.wantFound {
+				want = []string{filepath.FromSlash(tt.file)}
+			}
+			if !reflect.DeepEqual(files, want) {
+				t.Errorf("GoFiles(%q) = %v, want %v", target, files, want)
+			}
+		})
 	}
 }
 

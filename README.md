@@ -51,6 +51,13 @@ Badge sharing links are disabled by default. Use `go run ./cmd/goreportcard -dom
 
 There is also a CLI available for grading applications on your local machine.
 
+The active checks run `gofmt` and `go vet` from the Go toolchain and use the
+versions of `gocyclo`, `ineffassign`, and the maintained `golangci/misspell`
+fork pinned in `go.mod`. Run `make install` to install those tools on your
+`PATH`. Checks that cannot run are reported as errors. To keep large
+repositories fast, misspell is skipped above 300 Go files and ineffassign above
+100; a skipped check scores 100%.
+
 Example usage:
 ```
 git clone https://github.com/jimschubert/goreportcard.git

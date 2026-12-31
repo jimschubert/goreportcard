@@ -8,7 +8,7 @@ import (
 )
 
 // TestMain installs the tools pinned in go.mod to a temporary directory and puts it first on PATH,
-// because the checks (and gometalinter itself) look up each tool by name.
+// because the checks look up each tool by name.
 func TestMain(m *testing.M) {
 	os.Exit(runWithTools(m))
 }
