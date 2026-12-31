@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -50,5 +52,74 @@ func TestLatestVersion(t *testing.T) {
 	want := "v0.1.0"
 	if got != want {
 		t.Errorf("got latest version = %q, want %q", got, want)
+	}
+}
+
+func TestLatestVersionRejectsInvalidModuleVersion(t *testing.T) {
+	zipRequested := false
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/github.com/user/module/@latest" {
+			fmt.Fprint(w, `{"Version":"../../outside"}`)
+			return
+		}
+		zipRequested = true
+	}))
+	defer ts.Close()
+
+	c := NewProxyClient(ts.URL)
+	if _, err := c.ProxyDownload("github.com/user/module"); err == nil {
+		t.Fatal("ProxyDownload accepted a traversal version")
+	}
+	if zipRequested {
+		t.Fatal("ProxyDownload requested a zip for an invalid version")
+	}
+}
+
+func TestLatestVersionRejectsInvalidModulePath(t *testing.T) {
+	requested := false
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requested = true
+	}))
+	defer ts.Close()
+
+	c := NewProxyClient(ts.URL)
+	if _, err := c.LatestVersion("../outside"); err == nil {
+		t.Fatal("LatestVersion accepted a traversal module path")
+	}
+	if requested {
+		t.Fatal("LatestVersion requested a URL for an invalid module path")
+	}
+}
+
+func TestProxyDownloadInvalidVersionDoesNotTouchOutsideFile(t *testing.T) {
+	root := t.TempDir()
+	workingDir := filepath.Join(root, "work")
+	if err := os.MkdirAll(workingDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	outside := filepath.Join(root, "outside")
+	if err := os.WriteFile(outside, []byte("keep"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(workingDir)
+	if err := os.MkdirAll(reposDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, `{"Version":"../../outside"}`)
+	}))
+	defer ts.Close()
+
+	c := NewProxyClient(ts.URL)
+	if _, err := c.ProxyDownload("github.com/user/module"); err == nil {
+		t.Fatal("ProxyDownload accepted a traversal version")
+	}
+	got, err := os.ReadFile(outside)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != "keep" {
+		t.Fatalf("outside file changed: got %q", got)
 	}
 }
