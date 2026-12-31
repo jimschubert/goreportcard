@@ -72,7 +72,7 @@ func (c *ProxyClient) ModuleName(path string) (string, error) {
 
 // LatestVersion gets the latest module version from the proxy
 func (c *ProxyClient) LatestVersion(path string) (string, error) {
-	if err := module.ChecqkPath(path); err != nil {
+	if err := module.CheckPath(path); err != nil {
 		return "", fmt.Errorf("invalid module path %q: %w", path, err)
 	}
 
