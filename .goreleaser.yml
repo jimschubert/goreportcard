@@ -45,8 +45,26 @@ builds:
       - arm64
     main: ./cmd/goreportcard/
 
+  # GitHub Action entrypoint. Used for the Docker image referenced by action.yml.
+  - id: goreportcard-action
+    binary: goreportcard-action
+    flags:
+      - -trimpath
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+      - -X github.com/jimschubert/goreportcard/internal/version.Version={{ .Version }}
+      - -X github.com/jimschubert/goreportcard/internal/version.Commit={{ .ShortCommit }}
+    goos:
+      - linux
+    goarch:
+      - amd64
+      - arm64
+    main: ./cmd/goreportcard-action/
+
 archives:
-  # Only the CLI is archived. The web app ships as the Docker image only.
+  # Only the CLI is archived. The web app and action ship as Docker images only.
   - ids:
       - goreportcard-cli
     name_template: '{{ .ProjectName }}_{{ .Os }}_{{ .Arch }}{{ if .Arm }}v{{ .Arm }}{{ end }}'
@@ -76,7 +94,8 @@ changelog:
 docker_digest:
   name_template: "digests.txt"
 dockers_v2:
-  - ids:
+  - id: goreportcard
+    ids:
       - goreportcard
     disable: "{{ .IsSnapshot }}"
     images:
@@ -98,3 +117,51 @@ dockers_v2:
       "org.opencontainers.image.licenses": "Apache-2.0"
     build_args:
       APP_NAME: "{{ .ProjectName }}"
+
+  - id: goreportcard-cli
+    ids:
+      - goreportcard-cli
+    disable: "{{ .IsSnapshot }}"
+    images:
+      - "jimschubert/goreportcard-cli"
+    tags:
+      - "latest"
+      - "{{ .Tag }}"
+      - "v{{ .Major }}"
+    dockerfile: cli.Dockerfile
+    extra_files:
+      - go.mod
+      - go.sum
+    labels:
+      "org.opencontainers.image.created": "{{ .Date }}"
+      "org.opencontainers.image.name": "goreportcard-cli"
+      "org.opencontainers.image.revision": "{{ .FullCommit }}"
+      "org.opencontainers.image.version": "{{ .Version }}"
+      "org.opencontainers.image.source": "https://github.com/jimschubert/goreportcard"
+      "org.opencontainers.image.licenses": "Apache-2.0"
+    build_args:
+      APP_NAME: "goreportcard-cli"
+
+  - id: goreportcard-action
+    ids:
+      - goreportcard-action
+    disable: "{{ .IsSnapshot }}"
+    images:
+      - "jimschubert/goreportcard-action"
+    tags:
+      - "latest"
+      - "{{ .Tag }}"
+      - "v{{ .Major }}"
+    dockerfile: action.Dockerfile
+    extra_files:
+      - go.mod
+      - go.sum
+    labels:
+      "org.opencontainers.image.created": "{{ .Date }}"
+      "org.opencontainers.image.name": "goreportcard-action"
+      "org.opencontainers.image.revision": "{{ .FullCommit }}"
+      "org.opencontainers.image.version": "{{ .Version }}"
+      "org.opencontainers.image.source": "https://github.com/jimschubert/goreportcard"
+      "org.opencontainers.image.licenses": "Apache-2.0"
+    build_args:
+      APP_NAME: "goreportcard-action"

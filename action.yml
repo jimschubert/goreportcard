@@ -1,0 +1,24 @@
+name: Go Report Card
+author: Jim Schubert
+description: Grade the code quality of a Go project
+inputs:
+  dir:
+    description: Directory of the Go project to grade, relative to the workspace.
+    required: false
+    default: '.'
+  threshold:
+    description: Minimum passing grade as a percentage (0-100). The step fails below this.
+    required: false
+    default: '0'
+  no_error:
+    description: >
+      When 'true', the step succeeds even if checks fail to run or the grade is below the threshold.
+      Problems are still reported as warnings.
+    required: false
+    default: 'false'
+branding:
+  icon: 'award'
+  color: 'blue'
+runs:
+  using: docker
+  image: docker://jimschubert/goreportcard-action:v0
