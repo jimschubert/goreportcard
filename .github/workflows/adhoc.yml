@@ -24,6 +24,10 @@ on:
         description: 'Succeed even when the grade is below the threshold or checks fail'
         type: boolean
         default: false
+      badge_file:
+        description: 'Shields.io endpoint badge JSON file to write'
+        required: false
+        default: 'badge.json'
       use_published_action:
         description: 'Use the published action (v0) instead of building this ref'
         type: boolean
@@ -56,6 +60,7 @@ jobs:
           dir: target/${{ inputs.dir }}
           threshold: ${{ inputs.threshold }}
           no_error: ${{ inputs.no_error }}
+          badge_file: ${{ inputs.badge_file }}
 
       - name: Setup Go
         if: ${{ !inputs.use_published_action }}
@@ -75,7 +80,9 @@ jobs:
           INPUT_DIR: ${{ inputs.dir }}
           INPUT_THRESHOLD: ${{ inputs.threshold }}
           INPUT_NO_ERROR: ${{ inputs.no_error }}
+          INPUT_BADGE_FILE: ${{ inputs.badge_file }}
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE/target:/github/workspace" -w /github/workspace \
             -e INPUT_DIR -e INPUT_THRESHOLD -e INPUT_NO_ERROR \
+            -e INPUT_BADGE_FILE \
             goreportcard-action:adhoc

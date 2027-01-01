@@ -16,6 +16,13 @@ inputs:
       Problems are still reported as warnings.
     required: false
     default: 'false'
+  badge_file:
+    description: Shields.io endpoint badge JSON file to write, relative to the workspace.
+    required: false
+    default: 'badge.json'
+outputs:
+  badge:
+    description: Path to the generated shields.io endpoint badge JSON file.
 branding:
   icon: 'award'
   color: 'blue'
