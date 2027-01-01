@@ -8,14 +8,9 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"strings"
 
 	"golang.org/x/mod/module"
-)
-
-const (
-	reposDir = "_repos/src"
 )
 
 type moduleVersion struct {
@@ -165,54 +160,6 @@ func (c *ProxyClient) ProxyDownload(path string) (version string, err error) {
 	// }
 
 	return ver, nil
-}
-
-// RepoDir returns the checked-out module directory beneath reposDir.
-func RepoDir(path, version string) (string, error) {
-	if err := module.Check(path, version); err != nil {
-		return "", fmt.Errorf("invalid module path/version %q@%q: %w", path, version, err)
-	}
-
-	root, err := filepath.Abs(reposDir)
-	if err != nil {
-		return "", err
-	}
-	dir := filepath.Join(reposDir, strings.ToLower(path)+"@"+version)
-	absDir, err := filepath.Abs(dir)
-	if err != nil {
-		return "", err
-	}
-	rel, err := filepath.Rel(root, absDir)
-	if err != nil {
-		return "", err
-	}
-	if rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) || filepath.IsAbs(rel) {
-		return "", fmt.Errorf("module directory %q is outside %q", absDir, root)
-	}
-
-	return dir, nil
-}
-
-// RemoveRepoDir removes a repository directory without following paths outside reposDir.
-func RemoveRepoDir(dir string) error {
-	rel, err := filepath.Rel(reposDir, dir)
-	if err != nil {
-		return err
-	}
-	if !filepath.IsLocal(rel) || rel == "." {
-		return fmt.Errorf("module directory %q is outside %q", dir, reposDir)
-	}
-
-	root, err := os.OpenRoot(reposDir)
-	if os.IsNotExist(err) {
-		return nil
-	}
-	if err != nil {
-		return err
-	}
-	defer root.Close()
-
-	return root.RemoveAll(rel)
 }
 
 func (c *ProxyClient) latestURL(module string) string {
