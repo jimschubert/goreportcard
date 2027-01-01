@@ -1,4 +1,4 @@
-name: Go Report Card
+name: Go Report Card Action
 author: Jim Schubert
 description: Grade the code quality of a Go project
 inputs:
