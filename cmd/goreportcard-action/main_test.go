@@ -122,6 +122,8 @@ func TestWriteArtifacts(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantOut := "badge=" + filepath.Join("submod", badgeRel) + "\n" +
+		"message=A\n" +
+		"color=green\n" +
 		"markdown=" + filepath.Join("submod", markdownRel) + "\n"
 	if string(out) != wantOut {
 		t.Errorf("GITHUB_OUTPUT = %q, want %q", string(out), wantOut)
@@ -145,7 +147,9 @@ func TestWriteArtifacts(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := "badge=" + filepath.Join("submod", "badge.json") + "\n"
+		want := "badge=" + filepath.Join("submod", "badge.json") + "\n" +
+			"message=A\n" +
+			"color=green\n"
 		if string(got) != want {
 			t.Errorf("GITHUB_OUTPUT = %q, want %q", string(got), want)
 		}

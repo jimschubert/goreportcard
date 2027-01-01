@@ -3,6 +3,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"io"
@@ -120,6 +121,19 @@ func writeArtifacts(dir, badgeFile, markdownFile string, result check.ChecksResu
 		return fmt.Errorf("could not write badge file %s: %w", badgeFile, err)
 	}
 	if err := writeOutput("badge", actionOutputPath(dir, badgePath)); err != nil {
+		return fmt.Errorf("could not write action output: %w", err)
+	}
+	var badgeOutput struct {
+		Message string `json:"message"`
+		Color   string `json:"color"`
+	}
+	if err := json.Unmarshal(badgeData, &badgeOutput); err != nil {
+		return fmt.Errorf("could not parse badge JSON: %w", err)
+	}
+	if err := writeOutput("message", badgeOutput.Message); err != nil {
+		return fmt.Errorf("could not write action output: %w", err)
+	}
+	if err := writeOutput("color", badgeOutput.Color); err != nil {
 		return fmt.Errorf("could not write action output: %w", err)
 	}
 

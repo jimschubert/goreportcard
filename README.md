@@ -15,6 +15,8 @@ This is a personal fork of [gojp/goreportcard](https://github.com/gojp/goreportc
 * This fork is based on the upstream code. Check fixes are in progress.
 * The GitHub Action is not yet built.
 
+See [Container images](IMAGES.md) for Docker, CLI, and GitHub Action usage.
+
 ## Self-hosting the web app
 
 Requires a Go toolchain matching the version in `go.mod`.

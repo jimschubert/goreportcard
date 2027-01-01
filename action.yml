@@ -29,6 +29,10 @@ outputs:
     description: Path to the generated shields.io endpoint badge JSON file, relative to the workspace.
   markdown:
     description: Path to the generated markdown report file, relative to the workspace, if any.
+  message:
+    description: Badge message (the grade or "error").
+  color:
+    description: Badge color.
 branding:
   icon: 'award'
   color: 'blue'
