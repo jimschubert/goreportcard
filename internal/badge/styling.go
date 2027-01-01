@@ -7,22 +7,24 @@ import (
 )
 
 func ForGradeAndStyle(grade check.Grade, style string) string {
-	var color string
+	return fmt.Sprintf("https://img.shields.io/badge/go%%20report-%s-%s.svg?style=%s", grade, colorForGrade(grade), style)
+}
+
+func colorForGrade(grade check.Grade) string {
 	switch grade {
 	case check.GradeAPlus:
-		color = "brightgreen"
+		return "brightgreen"
 	case check.GradeA:
-		color = "green"
+		return "green"
 	case check.GradeB:
-		color = "yellowgreen"
+		return "yellowgreen"
 	case check.GradeC:
-		color = "yellow"
+		return "yellow"
 	case check.GradeD:
-		color = "orange"
-	case check.GradeE:
-		fallthrough
-	case check.GradeF:
-		color = "red"
+		return "orange"
+	case check.GradeE, check.GradeF:
+		return "red"
+	default:
+		return ""
 	}
-	return fmt.Sprintf("https://img.shields.io/badge/go%%20report-%s-%s.svg?style=%s", grade, color, style)
 }

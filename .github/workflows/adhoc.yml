@@ -1,0 +1,138 @@
+name: Ad Hoc Evaluation
+run-name: Grade ${{ inputs.repo }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: 'Repository to grade in the format owner/repo'
+        required: true
+        default: 'jimschubert/changelog'
+      ref:
+        description: 'Branch, tag, or commit to grade (default branch if empty)'
+        required: false
+        default: ''
+      dir:
+        description: 'Directory to grade within the repository'
+        required: false
+        default: '.'
+      threshold:
+        description: 'Minimum passing grade percentage'
+        required: false
+        default: '0'
+      no_error:
+        description: 'Succeed even when the grade is below the threshold or checks fail'
+        type: boolean
+        default: false
+      badge_file:
+        description: 'Shields.io endpoint badge JSON file to write'
+        required: false
+        default: 'badge.json'
+      markdown_file:
+        description: 'Markdown report file to write'
+        required: false
+        default: ''
+      use_published_action:
+        description: 'Use the published action (v0) instead of building this ref'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout goreportcard
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Checkout target repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.repo }}
+          ref: ${{ inputs.ref }}
+          path: target
+          persist-credentials: false
+
+      - name: Evaluate (published)
+        id: evaluate_published
+        if: inputs.use_published_action
+        uses: jimschubert/goreportcard@v0
+        with:
+          dir: target/${{ inputs.dir }}
+          threshold: ${{ inputs.threshold }}
+          no_error: ${{ inputs.no_error }}
+          badge_file: ${{ inputs.badge_file }}
+          markdown_file: ${{ inputs.markdown_file }}
+
+      - name: Setup Go
+        if: ${{ !inputs.use_published_action }}
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Build local action image
+        if: ${{ !inputs.use_published_action }}
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o linux/amd64/goreportcard-action ./cmd/goreportcard-action
+          DOCKER_BUILDKIT=1 docker build -f action.Dockerfile --build-arg APP_NAME=goreportcard-action -t goreportcard-action:adhoc .
+
+      - name: Evaluate (local)
+        id: evaluate_local
+        if: ${{ !inputs.use_published_action }}
+        env:
+          INPUT_DIR: target/${{ inputs.dir }}
+          INPUT_THRESHOLD: ${{ inputs.threshold }}
+          INPUT_NO_ERROR: ${{ inputs.no_error }}
+          INPUT_BADGE_FILE: ${{ inputs.badge_file }}
+          INPUT_MARKDOWN_FILE: ${{ inputs.markdown_file }}
+        run: |
+          touch "$GITHUB_OUTPUT" "$GITHUB_STEP_SUMMARY"
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/github/workspace" \
+            -v "$GITHUB_OUTPUT:$GITHUB_OUTPUT" \
+            -v "$GITHUB_STEP_SUMMARY:$GITHUB_STEP_SUMMARY" \
+            -w /github/workspace \
+            -e GITHUB_WORKSPACE=/github/workspace \
+            -e GITHUB_OUTPUT \
+            -e GITHUB_STEP_SUMMARY \
+            -e INPUT_DIR \
+            -e INPUT_THRESHOLD \
+            -e INPUT_NO_ERROR \
+            -e INPUT_BADGE_FILE \
+            -e INPUT_MARKDOWN_FILE \
+            goreportcard-action:adhoc
+
+      - name: Verify action outputs
+        if: ${{ !cancelled() && (steps.evaluate_published.outcome == 'success' || steps.evaluate_published.outcome == 'failure' || steps.evaluate_local.outcome == 'success' || steps.evaluate_local.outcome == 'failure') }}
+        env:
+          BADGE_OUTPUT: ${{ steps.evaluate_published.outputs.badge || steps.evaluate_local.outputs.badge }}
+          MARKDOWN_OUTPUT: ${{ steps.evaluate_published.outputs.markdown || steps.evaluate_local.outputs.markdown }}
+          EXPECTED_MARKDOWN_INPUT: ${{ inputs.markdown_file }}
+        run: |
+          if [ -z "$BADGE_OUTPUT" ]; then
+            echo "::error::expected badge output to be set"
+            exit 1
+          fi
+          if [ ! -s "$BADGE_OUTPUT" ]; then
+            echo "::error::badge file not found or empty at $BADGE_OUTPUT"
+            exit 1
+          fi
+          cat "$BADGE_OUTPUT"
+          echo ""
+          if [ -n "$EXPECTED_MARKDOWN_INPUT" ]; then
+            if [ -z "$MARKDOWN_OUTPUT" ]; then
+              echo "::error::expected markdown output to be set when markdown_file is provided"
+              exit 1
+            fi
+            if [ ! -s "$MARKDOWN_OUTPUT" ]; then
+              echo "::error::markdown file not found or empty at $MARKDOWN_OUTPUT"
+              exit 1
+            fi
+          elif [ -n "$MARKDOWN_OUTPUT" ]; then
+            echo "::error::unexpected markdown output $MARKDOWN_OUTPUT when markdown_file was empty"
+            exit 1
+          fi

@@ -37,6 +37,11 @@ type ChecksResult struct {
 	DidError bool    `json:"did_error"`
 }
 
+// Passes reports whether every check ran and the grade percentage meets threshold.
+func (r ChecksResult) Passes(threshold float64) bool {
+	return !r.DidError && r.Average*100 >= threshold
+}
+
 // Run executes all checks on the given directory
 func Run(dir string, cli bool) (ChecksResult, error) {
 	filenames, skipped, err := GoFiles(dir)

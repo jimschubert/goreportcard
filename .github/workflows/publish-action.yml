@@ -1,0 +1,43 @@
+# Adapted from https://github.com/actions/checkout/blob/85e6279cec87321a52edac9c87bce653a07cf6c2/.github/workflows/update-main-version.yml
+# actions/checkout is MIT licensed. See https://github.com/actions/checkout/blob/main/LICENSE
+name: Publish Action Major Tag
+run-name: Publish ${{ inputs.major_version }} from ${{ inputs.target }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: The tag or reference to use
+        required: true
+      major_version:
+        type: choice
+        description: The major version to update
+        options:
+          - v0
+          - v1
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    env:
+      TARGET: ${{ inputs.target }}
+      MAJOR_VERSION: ${{ inputs.major_version }}
+    steps:
+      # this workflow is also a rollback tool
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check major_version matches the image in action.yml at target
+        run: |
+          IMAGE_VERSION=$(git show "${TARGET}:action.yml" | sed -nE 's/^ *image: docker:\/\/jimschubert\/goreportcard-action:(v[0-9]+).*/\1/p')
+          if [ "$MAJOR_VERSION" != "$IMAGE_VERSION" ]; then
+            echo "::error::major_version ($MAJOR_VERSION) does not match image version ($IMAGE_VERSION) in action.yml"
+            exit 1
+          fi
+      - name: Tag new target
+        run: git tag -f "$MAJOR_VERSION" "$TARGET"
+      - name: Push new tag
+        run: git push origin "refs/tags/$MAJOR_VERSION" --force
