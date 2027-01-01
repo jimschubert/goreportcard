@@ -2,8 +2,6 @@ package badge
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/jimschubert/goreportcard/internal/check"
@@ -45,15 +43,5 @@ func TestEndpointJSON(t *testing.T) {
 				}
 			}
 		})
-	}
-}
-
-func TestWriteCreatesParentDirectories(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "nested", "badge.json")
-	if err := Write(path, check.ChecksResult{Grade: check.GradeA}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := os.Stat(path); err != nil {
-		t.Fatal(err)
 	}
 }

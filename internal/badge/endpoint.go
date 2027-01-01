@@ -2,8 +2,6 @@ package badge
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
 
 	"github.com/jimschubert/goreportcard/internal/check"
 )
@@ -28,16 +26,4 @@ func EndpointJSON(result check.ChecksResult) ([]byte, error) {
 		payload.IsError = true
 	}
 	return json.Marshal(payload)
-}
-
-// Write writes a shields.io endpoint badge, creating parent directories as needed.
-func Write(path string, result check.ChecksResult) error {
-	data, err := EndpointJSON(result)
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-		return err
-	}
-	return os.WriteFile(path, data, 0o644)
 }
