@@ -1,0 +1,81 @@
+name: Ad Hoc Evaluation
+run-name: Grade ${{ inputs.repo }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: 'Repository to grade in the format owner/repo'
+        required: true
+        default: 'jimschubert/changelog'
+      ref:
+        description: 'Branch, tag, or commit to grade (default branch if empty)'
+        required: false
+        default: ''
+      dir:
+        description: 'Directory to grade within the repository'
+        required: false
+        default: '.'
+      threshold:
+        description: 'Minimum passing grade percentage'
+        required: false
+        default: '0'
+      no_error:
+        description: 'Succeed even when the grade is below the threshold or checks fail'
+        type: boolean
+        default: false
+      use_published_action:
+        description: 'Use the published action (v0) instead of building this ref'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout goreportcard
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Checkout target repository
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ inputs.repo }}
+          ref: ${{ inputs.ref }}
+          path: target
+          persist-credentials: false
+
+      - name: Evaluate (published)
+        if: inputs.use_published_action
+        uses: jimschubert/goreportcard@v0
+        with:
+          dir: target/${{ inputs.dir }}
+          threshold: ${{ inputs.threshold }}
+          no_error: ${{ inputs.no_error }}
+
+      - name: Setup Go
+        if: ${{ !inputs.use_published_action }}
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Build local action image
+        if: ${{ !inputs.use_published_action }}
+        run: |
+          CGO_ENABLED=0 go build -trimpath -o linux/amd64/goreportcard-action ./cmd/goreportcard-action
+          DOCKER_BUILDKIT=1 docker build -f action.Dockerfile --build-arg APP_NAME=goreportcard-action -t goreportcard-action:adhoc .
+
+      - name: Evaluate (local)
+        if: ${{ !inputs.use_published_action }}
+        env:
+          INPUT_DIR: ${{ inputs.dir }}
+          INPUT_THRESHOLD: ${{ inputs.threshold }}
+          INPUT_NO_ERROR: ${{ inputs.no_error }}
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE/target:/github/workspace" -w /github/workspace \
+            -e INPUT_DIR -e INPUT_THRESHOLD -e INPUT_NO_ERROR \
+            goreportcard-action:adhoc
