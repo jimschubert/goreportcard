@@ -1,12 +1,15 @@
-.PHONY: all check fmt fmt-check build install lint test snapshot-cli start
+.PHONY: all check fix fmt fmt-check build install lint test snapshot-cli start
 
 all: check
 
-check: fmt-check lint build test
+check: fix fmt-check lint build test
 
 GRC_DATABASE_PATH ?= ./db
 
 GOLANGCI_LINT_VERSION ?= v2.15.0
+
+fix:
+	go fix ./...
 
 fmt:
 	golangci-lint fmt ./...
