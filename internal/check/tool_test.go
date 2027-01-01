@@ -115,7 +115,14 @@ func TestSingleFileScore(t *testing.T) {
 }
 
 func TestParseVetOutput(t *testing.T) {
-	output := fmt.Sprintf("{\"example\":{\"printf\":[{\"posn\":%q,\"message\":\"bad format\\n\\twith detail\"}]}}\n{}", "/tmp/a.go:8:2")
+	output := fmt.Sprintf(
+		`{"example":{"printf":[`+
+			`{"posn":%q,"message":"bad format\n\twith detail"},`+
+			`{"posn":"parser.y:12:3","message":"ignored line directive"},`+
+			`{"posn":"-","message":"package finding"}`+
+			`]}}`+"\n{}",
+		"/tmp/a.go:8:2",
+	)
 	got, err := parseVetOutput(output)
 	if err != nil || len(got) != 1 || got[0].line != 8 || got[0].message != "bad format\n\twith detail" {
 		t.Fatalf("diagnostics = %#v, error = %v", got, err)
@@ -310,6 +317,12 @@ func TestFindingsExitCodes(t *testing.T) {
 	writeFakeTool(t, "ineffassign", "printf '%s:2:3: issue\\n' \"$TEST_TOOL_FILE\" >&2\nexit 3\n")
 	score, failures, err := runTool(dir, []string{file}, "ineffassign")
 	if err != nil || score >= 1 || len(failures) != 1 {
+		t.Fatalf("score = %v, failures = %#v, error = %v", score, failures, err)
+	}
+
+	writeFakeTool(t, "ineffassign", "printf 'parser.y:12:3: issue in line-mapped generated file\\n' >&2\nexit 3\n")
+	score, failures, err = runTool(dir, []string{file}, "ineffassign")
+	if err != nil || score != 1 || len(failures) != 0 {
 		t.Fatalf("score = %v, failures = %#v, error = %v", score, failures, err)
 	}
 

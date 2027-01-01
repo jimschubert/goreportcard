@@ -189,7 +189,8 @@ func execTool(dir, name, executable string, args ...string) ([]diagnostic, error
 	if err != nil {
 		var exitErr *exec.ExitError
 		code, ok := findingsExitCodes[name]
-		if !errors.As(err, &exitErr) || !ok || exitErr.ExitCode() != code || len(items) == 0 {
+		hasFindings := len(items) > 0 || (name == "ineffassign" && strings.TrimSpace(out.String()) != "")
+		if !errors.As(err, &exitErr) || !ok || exitErr.ExitCode() != code || !hasFindings {
 			return nil, fmt.Errorf("%s: %w: %s", name, err, strings.TrimSpace(stderr.String()))
 		}
 	}
@@ -296,9 +297,11 @@ func parseVetOutput(output string) ([]diagnostic, error) {
 			for _, findings := range analyzers {
 				for _, finding := range findings {
 					// parse only the position. note that vet messages may span lines.
+					// non-.go positions (e.g. "-" or //line directives in generated files) are skipped,
+					// since summarizeDiagnostics restricts results to GoFiles anyway.
 					d, ok := parseDiagnostic(finding.Position + ":")
 					if !ok {
-						return nil, fmt.Errorf("go vet: invalid position %q", finding.Position)
+						continue
 					}
 					d.message = finding.Message
 					result = append(result, d)

@@ -38,7 +38,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	}
 
-	result, err := check.Run(*dir, true)
+	result, err := check.Run(*dir)
 	if err != nil {
 		fmt.Fprintf(stderr, "Fatal error checking %s: %s\n", *dir, err.Error())
 		return exitCode(result, err, *threshold, *noError)

@@ -88,33 +88,6 @@ func GoFiles(dir string) (filenames, skipped []string, err error) {
 	return filenames, skipped, err
 }
 
-// RenameFiles renames the provided filenames to have a ".grc.bk" extension,
-// so they will not be considered in future checks.
-func RenameFiles(names []string) (err error) {
-	for i := range names {
-		tmpErr := os.Rename(names[i], names[i]+".grc.bk")
-		if tmpErr != nil {
-			// save this error, but still continue with other files
-			err = tmpErr
-		}
-	}
-
-	return err
-}
-
-// RevertFiles removes the ".grc.bk" extension from files
-func RevertFiles(names []string) (err error) {
-	for i := range names {
-		tmpErr := os.Rename(names[i]+".grc.bk", names[i])
-		if tmpErr != nil {
-			// save this error, but still continue with other files
-			err = tmpErr
-		}
-	}
-
-	return err
-}
-
 // lineCount returns the number of newline characters in a given file,
 // matching the previous implementation which shelled out to `wc -l`.
 func lineCount(fp string) (int64, error) {

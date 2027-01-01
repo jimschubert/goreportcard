@@ -68,7 +68,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return code
 	}
 
-	result, runErr := check.Run(*dir, true)
+	result, runErr := check.Run(*dir)
 	if runErr != nil {
 		// result is a struct and won't be nil, but it may contain partial results if some checks ran successfully
 		// we want to keep those partial results and report them (e.g. in markdown output).

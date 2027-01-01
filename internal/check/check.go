@@ -43,22 +43,13 @@ func (r ChecksResult) Passes(threshold float64) bool {
 }
 
 // Run executes all checks on the given directory
-func Run(dir string, cli bool) (ChecksResult, error) {
-	filenames, skipped, err := GoFiles(dir)
+func Run(dir string) (ChecksResult, error) {
+	filenames, _, err := GoFiles(dir)
 	if err != nil {
 		return ChecksResult{}, fmt.Errorf("could not get filenames: %v", err)
 	}
 	if len(filenames) == 0 {
 		return ChecksResult{}, fmt.Errorf("no .go files found")
-	}
-
-	err = RenameFiles(skipped)
-	if err != nil {
-		log.Println("Could not rename files:", err)
-	}
-
-	if cli {
-		defer RevertFiles(skipped)
 	}
 
 	checks := []Check{

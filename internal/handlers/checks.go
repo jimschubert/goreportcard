@@ -105,7 +105,7 @@ func newChecksResp(db *badger.DB, repo string, forceRefresh bool) (checksResp, e
 		}
 	}()
 
-	checkResult, err := check.Run(repoDir, false)
+	checkResult, err := check.Run(repoDir)
 	if err != nil {
 		return checksResp{}, err
 	}
