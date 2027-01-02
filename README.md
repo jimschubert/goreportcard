@@ -1,5 +1,7 @@
 # Go Report Card (jimschubert's fork)
 
+[![Go Report Card](https://img.shields.io/endpoint?url=https://jimschubert.github.io/goreportcard/badge.json)](https://jimschubert.github.io/goreportcard/)
+
 A web application and CLI that generate a report on the quality of a Go project, using checks such as `gofmt`, `go vet`, `gocyclo`, `ineffassign`, `misspell`, and license detection.
 
 This is a personal fork of [gojp/goreportcard](https://github.com/gojp/goreportcard). The upstream project has been retired and its public site is no longer running. I maintain this fork for my own use cases, and it is not a publicly available service as upstream was.

@@ -1,4 +1,4 @@
-.PHONY: all check fix fmt fmt-check build install lint test snapshot-cli start
+.PHONY: all check fix fmt fmt-check build install lint test snapshot-cli start public
 
 all: check
 
@@ -35,6 +35,15 @@ test:
 
 snapshot-cli:
 	goreleaser build --clean --snapshot --id goreportcard-cli --single-target
+
+public:
+	mkdir -p public/assets/font-awesome/css public/assets/font-awesome/fonts
+	cp internal/assets/bulma.0.0.23.min.css public/assets/
+	cp internal/assets/goreportcard.css public/assets/
+	cp internal/assets/biggopher.png public/assets/
+	cp internal/assets/favicon.ico public/assets/
+	cp internal/assets/font-awesome/css/font-awesome.min.css public/assets/font-awesome/css/
+	cp internal/assets/font-awesome/fonts/* public/assets/font-awesome/fonts/
 
 start:
 	@mkdir -p "$(GRC_DATABASE_PATH)" || { \
