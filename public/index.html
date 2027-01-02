@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Grade Go projects in GitHub Actions or from the command line.">
+  <title>Go Report Card | GitHub Action &amp; CLI for Go Code Quality</title>
+  <link rel="icon" href="./assets/favicon.ico">
+  <link rel="stylesheet" href="./assets/bulma.0.0.23.min.css">
+  <link rel="stylesheet" href="./assets/font-awesome/css/font-awesome.min.css">
+  <link rel="stylesheet" href="./assets/goreportcard.css">
+  <script>
+    (() => {
+      let saved;
+      try {
+        saved = localStorage.getItem('grc-theme');
+      } catch {}
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark'
+        ? saved
+        : window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    })();
+  </script>
+</head>
+<body class="landing-page">
+  <header class="header">
+    <div class="container">
+      <div class="header-left">
+        <a class="header-item" href="./"><span class="title">Go Report Card</span></a>
+        <span class="header-item">Fork</span>
+      </div>
+      <button class="header-toggle" type="button" aria-label="Toggle navigation" aria-expanded="false" aria-controls="header-menu">
+        <span></span><span></span><span></span>
+      </button>
+      <nav class="header-right header-menu" id="header-menu" aria-label="Primary">
+        <span class="header-item"><a href="#github-action">GitHub Action</a></span>
+        <span class="header-item"><a href="#cli">CLI</a></span>
+        <span class="header-item"><a href="#example-output">Example Output</a></span>
+        <span class="header-item"><a href="#checks">Checks</a></span>
+        <span class="header-item"><a href="https://github.com/jimschubert/goreportcard">GitHub</a></span>
+        <span class="header-item"><button type="button" class="button is-small" id="theme-toggle">Theme</button></span>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero is-primary is-medium has-text-centered gopher">
+      <div class="hero-content">
+        <div class="container">
+          <h1 class="title">Code quality report cards for Go</h1>
+          <p class="subtitle">
+            Grade Go repositories in CI with the GitHub Action or locally with the CLI using gofmt, go vet,
+            gocyclo, ineffassign, misspell, and license detection.
+          </p>
+          <p>
+            <a class="button" href="#github-action">Use GitHub Action</a>
+            <a class="button" href="#cli">Install CLI</a>
+            <a class="button" href="#example-output">Example Output</a>
+          </p>
+          <p class="hero-badge"><span>Self-graded on every push:</span>
+            <a href="https://github.com/jimschubert/goreportcard"><img alt="Go Report Card grade badge"
+              src="https://img.shields.io/endpoint?url=https://jimschubert.github.io/goreportcard/badge.json" height="20"></a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="notification">
+          <strong>About this fork:</strong> This is
+          <a href="https://github.com/jimschubert/goreportcard">Jim Schubert's fork</a> of the retired
+          <a href="https://github.com/gojp/goreportcard">gojp/goreportcard</a> project. There is no public repository
+          submission server here; run checks in your own GitHub Actions workflow, from the command line, or via a
+          <a href="https://github.com/jimschubert/goreportcard#self-hosting-the-web-app">self-hosted Docker container</a>.
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="github-action">
+      <div class="container content">
+        <h2 class="title">GitHub Action</h2>
+        <p>Grade your Go module on every pull request or push, publish a Markdown report to the job's Step Summary,
+          and generate a <a href="https://shields.io/badges/endpoint-badge">Shields.io endpoint</a> badge JSON file.</p>
+
+        <div class="columns">
+          <div class="column is-half">
+            <div class="box">
+              <h3>Quick start</h3>
+              <p>Fail the workflow step if the weighted score drops below 80%.</p>
+              <div class="code-header"><span>.github/workflows/report.yml</span>
+                <button class="button is-small copy-button" type="button" data-copy="code-action-min" aria-label="Copy minimal GitHub Action step">Copy</button>
+              </div>
+              <pre role="region" aria-label="Minimal GitHub Action step" tabindex="0"><code id="code-action-min">- uses: actions/checkout@v7
+- name: Grade Go project
+  uses: jimschubert/goreportcard@v0
+  with:
+    threshold: '80'</code></pre>
+            </div>
+          </div>
+          <div class="column is-half">
+            <div class="box">
+              <h3>Full workflow step</h3>
+              <p>Configure all inputs and capture badge and Markdown report artifacts.</p>
+              <div class="code-header"><span>.github/workflows/report.yml</span>
+                <button class="button is-small copy-button" type="button" data-copy="code-action-full" aria-label="Copy full GitHub Action configuration">Copy</button>
+              </div>
+              <pre role="region" aria-label="Full GitHub Action configuration" tabindex="0"><code id="code-action-full">- uses: actions/checkout@v7
+- name: Grade Go project
+  id: report
+  uses: jimschubert/goreportcard@v0
+  with:
+    dir: .
+    threshold: '80'
+    no_error: 'false'
+    badge_file: 'badge.json'
+    markdown_file: 'report.md'</code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="columns">
+          <div class="column is-half">
+            <h3>Inputs</h3>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Input</th><th>Default</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><code>dir</code></td><td><code>.</code></td><td>Directory to grade, relative to the workspace.</td></tr>
+                  <tr><td><code>threshold</code></td><td><code>0</code></td><td>Minimum passing percentage (<code>0</code>–<code>100</code>).</td></tr>
+                  <tr><td><code>no_error</code></td><td><code>false</code></td><td>Emit warnings instead of failing when checks error or fall below the threshold.</td></tr>
+                  <tr><td><code>badge_file</code></td><td><code>badge.json</code></td><td>Shields.io endpoint JSON path, relative to <code>dir</code>.</td></tr>
+                  <tr><td><code>markdown_file</code></td><td><code>""</code></td><td>Optional Markdown report path, relative to <code>dir</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="column is-half">
+            <h3>Outputs</h3>
+            <div class="table-wrap">
+              <table class="table">
+                <thead><tr><th>Output</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td><code>badge</code></td><td>Workspace-relative path to the badge JSON file.</td></tr>
+                  <tr><td><code>markdown</code></td><td>Workspace-relative path to the Markdown report when configured.</td></tr>
+                  <tr><td><code>message</code></td><td>Badge grade text, such as <code>A+</code> or <code>error</code>.</td></tr>
+                  <tr><td><code>color</code></td><td>Badge color, such as <code>brightgreen</code> or <code>lightgrey</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <h3>Publishing a README badge</h3>
+        <p>Host the generated <code>badge.json</code> on GitHub Pages, or forward the <code>message</code> and
+          <code>color</code> outputs to a badge-hosting action.</p>
+        <details class="box" open>
+          <summary>Option 1: GitHub Pages (no personal access token required)</summary>
+          <p>Write <code>badge_file: public/badge.json</code>, deploy <code>public/</code> with
+            <code>actions/deploy-pages</code>, and point Shields.io at your Pages URL:</p>
+          <div class="code-header"><span>README.md</span>
+            <button class="button is-small copy-button" type="button" data-copy="code-badge-pages" aria-label="Copy GitHub Pages badge Markdown">Copy</button>
+          </div>
+          <pre role="region" aria-label="GitHub Pages badge Markdown" tabindex="0"><code id="code-badge-pages">[![Go Report Card](https://img.shields.io/endpoint?url=https://&lt;owner&gt;.github.io/&lt;repo&gt;/badge.json)](https://github.com/&lt;owner&gt;/&lt;repo&gt;)</code></pre>
+        </details>
+        <details class="box">
+          <summary>Option 2: GitHub Gist via Dynamic Badges</summary>
+          <p>Publish the <code>message</code> and <code>color</code> outputs to a GitHub Gist using
+            <a href="https://github.com/marketplace/actions/dynamic-badges">Dynamic Badges</a>:</p>
+          <div class="code-header"><span>.github/workflows/report.yml</span>
+            <button class="button is-small copy-button" type="button" data-copy="code-badge-gist" aria-label="Copy Dynamic Badges workflow">Copy</button>
+          </div>
+          <pre role="region" aria-label="Dynamic Badges workflow" tabindex="0"><code id="code-badge-gist">- name: Grade Go project
+  id: report
+  uses: jimschubert/goreportcard@v0
+
+- uses: schneegans/dynamic-badges-action@v1.9.0
+  with:
+    auth: ${{ secrets.GIST_SECRET }}
+    gistID: &lt;gist-id&gt;
+    filename: go-report-card.json
+    label: go report
+    message: ${{ steps.report.outputs.message }}
+    color: ${{ steps.report.outputs.color }}</code></pre>
+        </details>
+        <details class="box">
+          <summary>Option 3: Repository Wiki via Build-A-Badge</summary>
+          <p>Store the badge endpoint in your repository's initialized wiki using
+            <a href="https://github.com/marketplace/actions/build-a-badge">Build-A-Badge</a>
+            (requires <code>contents: write</code>):</p>
+          <div class="code-header"><span>.github/workflows/report.yml</span>
+            <button class="button is-small copy-button" type="button" data-copy="code-badge-wiki" aria-label="Copy Build-A-Badge workflow">Copy</button>
+          </div>
+          <pre role="region" aria-label="Build-A-Badge workflow" tabindex="0"><code id="code-badge-wiki">- name: Grade Go project
+  id: report
+  uses: jimschubert/goreportcard@v0
+
+- uses: peterrhodesdev/build-a-badge@v1.3.1
+  with:
+    token: ${{ secrets.GITHUB_TOKEN }}
+    filename: go-report-card
+    label: go report
+    message: ${{ steps.report.outputs.message }}
+    color: ${{ steps.report.outputs.color }}</code></pre>
+        </details>
+      </div>
+    </section>
+
+    <section class="section" id="cli">
+      <div class="container content">
+        <h2 class="title">Command Line Interface</h2>
+        <p>Grade local Go projects before pushing, using Go or the self-contained Docker image.
+          Prebuilt binaries are also available on <a href="https://github.com/jimschubert/goreportcard/releases">GitHub Releases</a>.</p>
+        <div class="columns">
+          <div class="column is-half">
+            <div class="box">
+              <h3>Install with Go</h3>
+              <p>Install the companion check tools on your <code>PATH</code> alongside <code>goreportcard-cli</code>:</p>
+              <div class="code-header"><span>shell</span>
+                <button class="button is-small copy-button" type="button" data-copy="code-cli-go" aria-label="Copy go install commands">Copy</button>
+              </div>
+              <pre role="region" aria-label="Go install commands" tabindex="0"><code id="code-cli-go">go install github.com/jimschubert/goreportcard/cmd/goreportcard-cli@latest
+go install github.com/fzipp/gocyclo/cmd/gocyclo@latest
+go install github.com/gordonklaus/ineffassign@latest
+go install github.com/golangci/misspell/cmd/misspell@latest
+
+goreportcard-cli -v</code></pre>
+            </div>
+          </div>
+          <div class="column is-half">
+            <div class="box">
+              <h3>Run via Docker</h3>
+              <p>The container image bundles Go and the check binaries. Mount your repository at <code>/src</code>:</p>
+              <div class="code-header"><span>shell</span>
+                <button class="button is-small copy-button" type="button" data-copy="code-cli-docker" aria-label="Copy Docker CLI commands">Copy</button>
+              </div>
+              <pre role="region" aria-label="Docker CLI commands" tabindex="0"><code id="code-cli-docker"># Default summary report
+docker run --rm -v "$PWD:/src" jimschubert/goreportcard-cli:latest
+
+# Verbose diagnostics with an 80% minimum threshold
+docker run --rm -v "$PWD:/src" jimschubert/goreportcard-cli:latest \
+  -v -t 80</code></pre>
+            </div>
+          </div>
+        </div>
+        <h3>CLI flags</h3>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Flag</th><th>Default</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>-d &lt;dir&gt;</code></td><td><code>.</code></td><td>Root directory of the Go project (<code>/src</code> inside Docker).</td></tr>
+              <tr><td><code>-v</code></td><td><code>false</code></td><td>Print per-file and line-number findings.</td></tr>
+              <tr><td><code>-t &lt;score&gt;</code></td><td><code>0</code></td><td>Minimum passing score percentage (<code>0</code>–<code>100</code>).</td></tr>
+              <tr><td><code>-j</code></td><td><code>false</code></td><td>Emit the report as JSON to standard output.</td></tr>
+              <tr><td><code>-no-error</code></td><td><code>false</code></td><td>Exit successfully even if a check errors or the score is below <code>-t</code>.</td></tr>
+              <tr><td><code>-version</code></td><td><code>false</code></td><td>Print version and commit information and exit.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="example-output">
+      <div class="container content">
+        <h2 class="title">Example Output</h2>
+        <p>Sample grading output from the CLI and GitHub Action against this repository.</p>
+        <div class="box">
+          <div class="results-text">
+            <h3>Report for <a href="https://github.com/jimschubert/goreportcard"><strong>github.com/jimschubert/goreportcard</strong></a></h3>
+            <p><span class="huge">A+</span> &nbsp; Excellent! (98.9%) &emsp;
+              Found <strong>5</strong> issues across <strong>53</strong> files</p>
+          </div>
+          <div class="columns">
+            <div class="column is-one-quarter">
+              <nav class="panel results" aria-label="Sample check scores">
+                <p class="panel-heading">Results</p>
+                <a class="panel-block" href="#check-gofmt">gofmt <span class="percentage success">100%</span></a>
+                <a class="panel-block" href="#check-govet">go_vet <span class="percentage success">100%</span></a>
+                <a class="panel-block" href="#check-gocyclo">gocyclo <span class="percentage success">90%</span></a>
+                <a class="panel-block" href="#check-ineffassign">ineffassign <span class="percentage success">100%</span></a>
+                <a class="panel-block" href="#check-license">license <span class="percentage success">100%</span></a>
+                <a class="panel-block" href="#check-misspell">misspell <span class="percentage success">100%</span></a>
+              </nav>
+            </div>
+            <div class="column">
+              <div class="tabs" aria-label="Output format examples" role="tablist">
+                <ul role="presentation">
+                  <li class="is-active" role="presentation"><button type="button" role="tab" id="tab-cli-verbose" aria-selected="true" aria-controls="panel-cli-verbose">CLI Verbose</button></li>
+                  <li role="presentation"><button type="button" role="tab" id="tab-cli-default" aria-selected="false" aria-controls="panel-cli-default" tabindex="-1">CLI Summary</button></li>
+                  <li role="presentation"><button type="button" role="tab" id="tab-step-summary" aria-selected="false" aria-controls="panel-step-summary" tabindex="-1">Action Step Summary</button></li>
+                  <li role="presentation"><button type="button" role="tab" id="tab-badge-json" aria-selected="false" aria-controls="panel-badge-json" tabindex="-1">badge.json</button></li>
+                </ul>
+              </div>
+              <div id="panel-cli-verbose" role="tabpanel" aria-labelledby="tab-cli-verbose">
+                <div class="code-header"><span>goreportcard-cli -v</span>
+                  <button class="button is-small copy-button" type="button" data-copy="out-cli-verbose" aria-label="Copy verbose CLI output">Copy</button>
+                </div>
+                <pre role="region" aria-label="Verbose CLI output" tabindex="0"><code id="out-cli-verbose">Grade ........... A+ 98.9%
+Files ................. 53
+Issues ................. 5
+gofmt ............... 100%
+go_vet .............. 100%
+gocyclo .............. 90%
+	cmd/goreportcard-action/main.go
+		Line 24: cyclomatic complexity 16 of function run() is high (&gt; 15)
+	internal/check/check_test.go
+		Line 21: cyclomatic complexity 16 of function TestRunKeepsGeneratedFilesForTypeChecking() is high (&gt; 15)
+	internal/check/utils.go
+		Line 25: cyclomatic complexity 17 of function GoFiles() is high (&gt; 15)
+	internal/handlers/checks.go
+		Line 77: cyclomatic complexity 16 of function newChecksResp() is high (&gt; 15)
+	internal/tools/clean-repos/main.go
+		Line 14: cyclomatic complexity 16 of function main() is high (&gt; 15)
+ineffassign ......... 100%
+license ............. 100%
+misspell ............ 100%</code></pre>
+              </div>
+              <div id="panel-cli-default" role="tabpanel" aria-labelledby="tab-cli-default" hidden>
+                <div class="code-header"><span>goreportcard-cli</span>
+                  <button class="button is-small copy-button" type="button" data-copy="out-cli-default" aria-label="Copy summary CLI output">Copy</button>
+                </div>
+                <pre role="region" aria-label="Summary CLI output" tabindex="0"><code id="out-cli-default">Grade ........... A+ 98.9%
+Files ................. 53
+Issues ................. 5
+gofmt ............... 100%
+go_vet .............. 100%
+gocyclo .............. 90%
+ineffassign ......... 100%
+license ............. 100%
+misspell ............ 100%</code></pre>
+              </div>
+              <div id="panel-step-summary" role="tabpanel" aria-labelledby="tab-step-summary" hidden>
+                <p><strong>Grade:</strong> A+ 98.9% &nbsp; <strong>Files:</strong> 53 &nbsp; <strong>Issues:</strong> 5</p>
+                <p>gofmt: 100% &middot; go_vet: 100% &middot; ineffassign: 100% &middot; license: 100% &middot; misspell: 100%</p>
+                <p><strong>gocyclo: 90%</strong></p>
+                <ul>
+                  <li><code>cmd/goreportcard-action/main.go</code> — Line 24: cyclomatic complexity 16 of function <code>run()</code> is high (&gt; 15)</li>
+                  <li><code>internal/check/utils.go</code> — Line 25: cyclomatic complexity 17 of function <code>GoFiles()</code> is high (&gt; 15)</li>
+                  <li><em>+ 3 more files in job summary</em></li>
+                </ul>
+              </div>
+              <div id="panel-badge-json" role="tabpanel" aria-labelledby="tab-badge-json" hidden>
+                <div class="code-header"><span>badge.json</span>
+                  <button class="button is-small copy-button" type="button" data-copy="out-badge-json" aria-label="Copy badge JSON payload">Copy</button>
+                </div>
+                <pre role="region" aria-label="Sample badge JSON" tabindex="0"><code id="out-badge-json">{
+  "schemaVersion": 1,
+  "label": "go report",
+  "message": "A+",
+  "color": "brightgreen"
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="checks">
+      <div class="container content">
+        <h2 class="title">Checks Included</h2>
+        <p>Vendored and generated Go files are skipped from scoring, and checks that fail to execute are surfaced as errors.</p>
+        <div class="columns is-grid">
+          <div class="column"><article class="box" id="check-gofmt">
+            <h3>gofmt <small>Weight 0.30</small></h3>
+            <p>Runs <code>gofmt -s -l</code> to verify standard formatting and simplification rules.</p>
+          </article></div>
+          <div class="column"><article class="box" id="check-govet">
+            <h3>go_vet <small>Weight 0.30</small></h3>
+            <p>Runs package-level <code>go vet -json ./...</code> with full type-checking.</p>
+          </article></div>
+          <div class="column"><article class="box" id="check-gocyclo">
+            <h3>gocyclo <small>Weight 0.10</small></h3>
+            <p>Measures cyclomatic complexity with <a href="https://github.com/fzipp/gocyclo">gocyclo</a> and warns on functions over <code>15</code>.</p>
+          </article></div>
+          <div class="column"><article class="box" id="check-ineffassign">
+            <h3>ineffassign <small>Weight 0.10</small></h3>
+            <p>Detects ineffectual assignments using <a href="https://github.com/gordonklaus/ineffassign">ineffassign</a>.</p>
+          </article></div>
+          <div class="column"><article class="box" id="check-license">
+            <h3>license <small>Weight 0.05</small></h3>
+            <p>Checks for a recognized license file, such as <code>LICENSE</code> or <code>COPYING</code>, at the root.</p>
+          </article></div>
+          <div class="column"><article class="box" id="check-misspell">
+            <h3>misspell <small>Informational</small></h3>
+            <p>Checks comments and strings for typos via <a href="https://github.com/golangci/misspell">golangci/misspell</a>.</p>
+          </article></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container content has-text-centered">
+      <p>This is <a href="https://github.com/jimschubert">Jim Schubert's</a> fork of
+        <a href="https://github.com/gojp/goreportcard">Go Report Card</a>
+        (<a href="https://github.com/jimschubert/goreportcard/blob/main/LICENSE">Apache 2.0</a>).
+        If you'd like to support it, <a href="https://buymeacoffee.com/jimschubert">Buy Me a Coffee</a>.</p>
+      <p><strong>Go Report Card</strong> originally by <a href="https://twitter.com/shawnps">Shawn Smith</a> and
+        <a href="https://twitter.com/ironzeb">Herman Schaaf</a>,
+        authors of <a href="https://leanpub.com/productiongo">Production Go</a>.
+        </p>
+      <p>The Go gopher above was designed by <a href="http://reneefrench.blogspot.com/">Renée French</a>.</p>
+    </div>
+  </footer>
+
+  <span id="copy-status" class="visually-hidden" role="status" aria-atomic="true"></span>
+  <script>
+    const themeToggle = document.getElementById('theme-toggle');
+    function syncTheme() {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      themeToggle.textContent = next === 'light' ? 'Light' : 'Dark';
+      themeToggle.setAttribute('aria-label', `Switch to ${next} theme`);
+    }
+    themeToggle.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      try {
+        localStorage.setItem('grc-theme', next);
+      } catch {}
+      syncTheme();
+    });
+    syncTheme();
+
+    const navToggle = document.querySelector('.header-toggle');
+    const nav = document.getElementById('header-menu');
+    navToggle.addEventListener('click', () => {
+      const open = nav.classList.toggle('is-active');
+      navToggle.classList.toggle('is-active', open);
+      navToggle.setAttribute('aria-expanded', String(open));
+    });
+
+    const tabList = document.querySelector('[role="tablist"]');
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    function activateTab(tab, focus) {
+      for (const item of tabs) {
+        const selected = item === tab;
+        item.setAttribute('aria-selected', String(selected));
+        item.tabIndex = selected ? 0 : -1;
+        item.parentElement.classList.toggle('is-active', selected);
+        document.getElementById(item.getAttribute('aria-controls')).hidden = !selected;
+      }
+      if (focus) tab.focus();
+    }
+    tabList.addEventListener('click', (event) => {
+      const tab = event.target.closest('[role="tab"]');
+      if (tab) activateTab(tab, false);
+    });
+    tabList.addEventListener('keydown', (event) => {
+      const index = tabs.indexOf(document.activeElement);
+      if (index < 0) return;
+      let next;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      if (next !== undefined) {
+        event.preventDefault();
+        activateTab(tabs[next], true);
+      }
+    });
+
+    function legacyCopy(text) {
+      const previousFocus = document.activeElement;
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.cssText = 'position:fixed;top:0;opacity:0';
+      document.body.append(field);
+      field.select();
+      try {
+        return document.execCommand('copy');
+      } finally {
+        field.remove();
+        previousFocus?.focus({ preventScroll: true });
+      }
+    }
+
+    document.addEventListener('click', async (event) => {
+      const button = event.target.closest('.copy-button');
+      if (!button) return;
+      const text = document.getElementById(button.dataset.copy).textContent;
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(text);
+        copied = true;
+      } catch {
+        try {
+          copied = legacyCopy(text);
+        } catch {}
+      }
+      button.textContent = copied ? 'Copied' : 'Copy failed';
+      const status = document.getElementById('copy-status');
+      status.textContent = '';
+      requestAnimationFrame(() => { status.textContent = copied ? 'Copied to clipboard' : 'Copy failed'; });
+      clearTimeout(button.copyTimer);
+      button.copyTimer = setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    });
+  </script>
+</body>
+</html>

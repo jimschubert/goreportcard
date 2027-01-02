@@ -36,3 +36,8 @@ _repos/
 
 # legacy database path
 goreportcard.db
+
+# generated GitHub Pages assets
+/public/*
+!/public/index.html
+!/public/badge.json
